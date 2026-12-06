@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.DS_Store
+.env
+.env*
+*.env
+config.json
+runs/
+data/kartify_ops.db
+legacy/
+deck/
+docs/drawio/
+docs/architecture/drawio/
+*.log

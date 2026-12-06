@@ -1,0 +1,30 @@
+"""🛒 Kartify Support - the Streamlit UI (pages and navigation).
+
+Started through app.py (`streamlit run app.py`), which adds the /view/ docs route around this script.
+Running this file directly (`streamlit run kartify_ui.py`) also works, just without /view/.
+
+Pages: Customer chat · Scenario simulator (LangWatch) · Support desk (human-in-the-loop) · Policy library ·
+Observability (MLflow + AI Gateway) · Agentic lifecycle · Docs. See README.md for the three ways to run it (local full stack,
+local Codex only, Render).
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import streamlit as st  # noqa: E402
+
+st.set_page_config(page_title="Kartify Support", page_icon="🛒", layout="wide")
+
+from ui import chat, desk, docs, lifecycle, observability, policies, simulator  # noqa: E402
+
+nav = st.navigation({
+    "Customer": [st.Page(chat.page, title="Customer chat", icon="💬", url_path="chat", default=True)],
+    "Quality": [st.Page(simulator.page, title="Scenario simulator", icon="🧪", url_path="simulator"),
+                st.Page(observability.page, title="Observability", icon="📈", url_path="observability")],
+    "Operations": [st.Page(desk.page, title="Support desk", icon="🧑‍💼", url_path="desk"),
+                   st.Page(policies.page, title="Policy library", icon="📚", url_path="policies")],
+    "Learn": [st.Page(lifecycle.page, title="Agentic lifecycle", icon="🗺️", url_path="lifecycle"),
+              st.Page(docs.page, title="Docs", icon="📖", url_path="docs")],
+})
+nav.run()

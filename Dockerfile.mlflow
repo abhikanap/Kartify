@@ -1,0 +1,11 @@
+# Optional MLflow server (tracking UI + AI Gateway + prompt registry) as its own container / Render service.
+# On Render's free plan the disk is ephemeral: runs, traces and gateway objects are lost on restart or spin-down,
+# so treat it as a demo server (attach a paid disk or a Postgres backend for anything real).
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 MLFLOW_DISABLE_AGENT_HINT=1
+RUN pip install "mlflow==3.18.0" && useradd -m -u 10001 mlflow
+USER mlflow
+WORKDIR /home/mlflow
+EXPOSE 5000
+# MLFLOW_CRYPTO_KEK_PASSPHRASE (set as a secret) encrypts the gateway's stored provider keys.
+CMD ["sh", "-c", "exec mlflow server --host 0.0.0.0 --port ${PORT:-5000} --backend-store-uri sqlite:////home/mlflow/mlflow.db --artifacts-destination /home/mlflow/artifacts --allowed-hosts '*' --cors-allowed-origins '*'"]

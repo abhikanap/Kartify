@@ -1,0 +1,29 @@
+# Local containers: the app + an MLflow server (tracking, AI Gateway, prompt registry).
+#   OPENAI_API_KEY=... docker compose up --build        then  http://localhost:8501  and  http://localhost:5050
+#   docker compose exec app python -m kartify.gateway http://mlflow:5000    # gateway endpoints + guardrails (openai provider)
+# Render does not use this file (it deploys render.yaml). The Codex route stays on your machine: see scripts/dev.sh.
+services:
+  mlflow:
+    build: { context: ., dockerfile: Dockerfile.mlflow }
+    ports: ["5050:5000"]
+    environment:
+      MLFLOW_CRYPTO_KEK_PASSPHRASE: ${MLFLOW_CRYPTO_KEK_PASSPHRASE:-local-dev-only-change-me}
+      MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS: "false"
+    volumes: ["mlflow-data:/home/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 10s
+      retries: 12
+  app:
+    build: .
+    ports: ["8501:8501"]
+    environment:
+      KARTIFY_LLM_MODE: ${KARTIFY_LLM_MODE:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      KARTIFY_MLFLOW_PUBLIC_URL: http://localhost:5050
+    depends_on:
+      mlflow: { condition: service_healthy }
+volumes:
+  mlflow-data:

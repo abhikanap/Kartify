@@ -1,0 +1,6 @@
+# Local full stack: MLflow server + AI Gateway + guardrail judges, scenario tests.
+-r requirements.txt
+mlflow==3.18.0
+pytest
+pytest-asyncio
+playwright            # browser checks (uses your installed Chrome)

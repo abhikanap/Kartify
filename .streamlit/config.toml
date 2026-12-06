@@ -1,0 +1,13 @@
+[theme]
+primaryColor = "#EA580C"
+base = "light"
+font = "sans serif"
+headingFont = "sans serif"
+baseRadius = "0.7rem"
+
+[server]
+headless = true
+runOnSave = false
+
+[browser]
+gatherUsageStats = false

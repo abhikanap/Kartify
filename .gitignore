@@ -1,0 +1,44 @@
+# ── Secrets and local configuration: never commit ───────────────────────────────────────────────────────────────
+.env
+.env.*
+*.env
+config.json
+secrets.toml
+.streamlit/secrets.toml
+*.pem
+*.key
+.bridge_token
+.mlflow_kek
+
+# ── Local run data: MLflow server DB + artifacts, gateway lab, logs, screenshots, scenario runs ─────────────────
+runs/
+mlruns/
+mlartifacts/
+mlflow.db
+*.db-journal
+*.log
+
+# Writable operations store (return requests, tickets) - created at runtime
+data/kartify_ops.db
+
+# Generated intermediate (the built deck in docs/ IS committed)
+deck/kartify_slides.html
+
+# ── Python / tooling ────────────────────────────────────────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# ── OS / editor ─────────────────────────────────────────────────────────────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
+*.swp

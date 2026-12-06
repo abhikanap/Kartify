@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2034 743" width="2034" height="743" font-family="Amazon Ember, Inter, Arial, Helvetica, sans-serif" class="archviz-svg" data-uid="av-02-turn-workflow" role="img" aria-label="One customer turn: the LangGraph workflow and its sub-agents">
+<title>One customer turn: the LangGraph workflow and its sub-agents</title>
+<defs>
+<marker id="av-02-turn-workflow-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545B64"/></marker>
+<marker id="av-02-turn-workflow-mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E7157B"/></marker>
+<marker id="av-02-turn-workflow-mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF9900"/></marker>
+<marker id="av-02-turn-workflow-mc0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B8A6F"/></marker>
+<marker id="av-02-turn-workflow-mc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D4ED8"/></marker>
+<marker id="av-02-turn-workflow-mc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4322A"/></marker>
+<marker id="av-02-turn-workflow-mc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#BE185D"/></marker>
+<filter id="av-02-turn-workflow-glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#FF9900" flood-opacity=".9"/></filter>
+<filter id="av-02-turn-workflow-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F1B2D" flood-opacity=".12"/></filter>
+</defs>
+<style>
+.av-02-turn-workflow text{fill:#232F3E}
+.av-02-turn-workflow .fl .ln{fill:none;stroke:#545B64;stroke-width:1.7}
+.av-02-turn-workflow .fl.dsh .ln{stroke-dasharray:5 4}
+.av-02-turn-workflow .fl .ant{fill:none;stroke:#FF9900;stroke-width:3;stroke-dasharray:7 11;opacity:0}
+.av-02-turn-workflow .bdg circle{fill:#232F3E}
+.av-02-turn-workflow .bdg text{fill:#fff;font-weight:700;font-size:12px}
+.av-02-turn-workflow .future{opacity:.13;filter:grayscale(1)}
+.av-02-turn-workflow .deleted{opacity:.35;filter:grayscale(1)}
+.av-02-turn-workflow .new .ln{stroke:#E7157B;stroke-width:2.4}
+.av-02-turn-workflow .new .ant{opacity:1;stroke:#E7157B;animation:av-02-turn-workflow-ants 1.1s linear infinite}
+.av-02-turn-workflow .new .bdg circle{fill:#E7157B}
+.av-02-turn-workflow .nd.new .halo{opacity:1;animation:av-02-turn-workflow-pulse 1.6s ease-in-out infinite}
+.av-02-turn-workflow .nd .halo{opacity:0;fill:none;stroke:#E7157B;stroke-width:3}
+.av-02-turn-workflow .lg.new text{fill:#E7157B}
+.av-02-turn-workflow .lg.future{opacity:.25}
+.av-02-turn-workflow .cap text{fill:#fff}
+@keyframes av-02-turn-workflow-ants{to{stroke-dashoffset:-36}}
+@keyframes av-02-turn-workflow-pulse{0%,100%{stroke-opacity:.25}50%{stroke-opacity:1}}
+@media (prefers-reduced-motion:reduce){.av-02-turn-workflow *{animation:none!important}}
+.av-02-turn-workflow .fl.c0 .ln{stroke:#0B8A6F;stroke-width:2.2}.av-02-turn-workflow .fl.c1 .ln{stroke:#1D4ED8;stroke-width:2.2}.av-02-turn-workflow .fl.c2 .ln{stroke:#B4322A;stroke-width:2.2}.av-02-turn-workflow .fl.c3 .ln{stroke:#BE185D;stroke-width:2.2}.av-02-turn-workflow .fl .ant{animation:av-02-turn-workflow-ants 1.1s linear infinite}</style>
+<g class="av-02-turn-workflow">
+<rect x="0" y="0" width="2034" height="743" fill="#FFFFFF"/>
+<text x="36" y="44" font-size="22" font-weight="700">One customer turn: the LangGraph workflow and its sub-agents</text>
+<text x="36" y="68" font-size="13" fill="#5F6B7A">Code decides (guards, facts, policy engine, verifier); the model routes, writes, critiques and revises. Every arrow is a graph edge.</text>
+<g class="cap"><rect x="36" y="82" width="1500" height="32" rx="7" fill="#232F3E"/>
+<rect x="36" y="110" width="0" height="4" rx="2" fill="#FF9900"><animate attributeName="width" values="0;1500" dur="28.80s" repeatCount="indefinite"/></rect>
+<text x="48" y="103" font-size="13" font-weight="700" style="fill:#FF9900">▶ NOW</text>
+<text x="108" y="103" font-size="13.5" opacity="0">1 · Code checks first: empty, injection, other customers&#x27; orders, or a yes/no to a pending question<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">2 · The router classifies intent and slots; the plan picks which specialists run<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">3 · Facts, the policy decision and the clauses become one evidence pack with IDs<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">4 · The responder drafts from the evidence only, citing IDs<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">5 · A failed check sends the critic&#x27;s and verifier&#x27;s issues to the reviser<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">6 · The revised draft is checked again (Critique Loop, at most twice)<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">7 · A passing draft (or the best draft, if good enough) goes to the guard<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">8 · Safe replies are finalised with their citations and any pending confirmation<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">9 · &quot;Yes&quot; to a pending question runs the action tool - no model call<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">10 · The confirmation reply quotes the new request ID and its status<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">11 · Angry customers or a request for a person go straight to escalation<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">12 · Blocked or low-quality replies are handed over too, never shown<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0033;0.0800;0.0833;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></text>
+</g>
+<g class="fl f1 built " data-n="1" data-stage="0">
+<path class="ln" d="M270.4,278.4 L326.6,278.4" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M270.4,278.4 L326.6,278.4" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="282.8" cy="278.4" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></circle><text x="282.8" y="282.4" text-anchor="middle">1</text></g></g>
+<g class="fl f2 built " data-n="2" data-stage="0">
+<path class="ln" d="M568.6,278.4 L624.8,278.4" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M568.6,278.4 L624.8,278.4" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="581.0" cy="278.4" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></circle><text x="581.0" y="282.4" text-anchor="middle">2</text></g></g>
+<g class="fl f3 built " data-n="3" data-stage="0">
+<path class="ln" d="M875.2,278.4 L939.8,278.4" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M875.2,278.4 L939.8,278.4" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="889.4" cy="278.4" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></circle><text x="889.4" y="282.4" text-anchor="middle">3</text></g></g>
+<g class="fl f4 built " data-n="4" data-stage="0">
+<path class="ln" d="M1181.8,278.4 L1242.2,278.4" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M1181.8,278.4 L1242.2,278.4" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="1195.1" cy="278.4" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></circle><text x="1195.1" y="282.4" text-anchor="middle">4</text></g></g>
+<g class="fl f5 built c2" data-n="5" data-stage="0">
+<path class="ln" d="M1351.6,327.4 L1351.6,480.6" marker-end="url(#av-02-turn-workflow-mc2)"/>
+<path class="ant" d="M1351.6,327.4 L1351.6,480.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="1351.6" cy="361.1" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></circle><text x="1351.6" y="365.1" text-anchor="middle">5</text></g></g>
+<g class="fl f6 built " data-n="6" data-stage="0">
+<path class="ln" d="M1391.6,480.6 L1391.6,327.4" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M1391.6,480.6 L1391.6,327.4" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="1391.6" cy="446.9" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></circle><text x="1391.6" y="450.9" text-anchor="middle">6</text></g></g>
+<g class="fl f7 built c0" data-n="7" data-stage="0">
+<path class="ln" d="M1331.6,327.4 L1331.6,521.6 L1181.8,521.6" marker-end="url(#av-02-turn-workflow-mc0)"/>
+<path class="ant" d="M1331.6,327.4 L1331.6,521.6 L1181.8,521.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="1331.6" cy="403.1" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></circle><text x="1331.6" y="407.1" text-anchor="middle">7</text></g></g>
+<g class="fl f8 built " data-n="8" data-stage="0">
+<path class="ln" d="M939.8,521.6 L875.2,521.6" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M939.8,521.6 L875.2,521.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="925.6" cy="521.6" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></circle><text x="925.6" y="525.6" text-anchor="middle">8</text></g></g>
+<g class="fl f9 built c1" data-n="9" data-stage="0">
+<path class="ln" d="M471.6,327.4 L471.6,472.6" marker-end="url(#av-02-turn-workflow-mc1)"/>
+<path class="ant" d="M471.6,327.4 L471.6,472.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="471.6" cy="359.3" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></circle><text x="471.6" y="363.3" text-anchor="middle">9</text></g></g>
+<g class="fl f10 built " data-n="10" data-stage="0">
+<path class="ln" d="M568.6,521.6 L624.8,521.6" marker-end="url(#av-02-turn-workflow-ma)"/>
+<path class="ant" d="M568.6,521.6 L624.8,521.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="581.0" cy="521.6" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></circle><text x="581.0" y="525.6" text-anchor="middle">10</text></g></g>
+<g class="fl f11 built c3" data-n="11" data-stage="0">
+<path class="ln" d="M423.6,327.4 L423.6,406.4 L153.6,406.4 L153.6,472.6" marker-end="url(#av-02-turn-workflow-mc3)"/>
+<path class="ant" d="M423.6,327.4 L423.6,406.4 L153.6,406.4 L153.6,472.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="411.3" cy="406.4" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></circle><text x="411.3" y="410.4" text-anchor="middle">11</text></g></g>
+<g class="fl f12 built c2 dsh" data-n="12" data-stage="0">
+<path class="ln" d="M1060.8,570.6 L1060.8,624.0 L153.6,624.0 L153.6,570.6" marker-end="url(#av-02-turn-workflow-mc2)"/>
+<path class="ant" d="M1060.8,570.6 L1060.8,624.0 L153.6,624.0 L153.6,570.6" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></path>
+<g class="bdg"><circle cx="891.1" cy="624.0" r="11"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></circle><text x="891.1" y="628.0" text-anchor="middle">12</text></g></g>
+<g class="nd built" data-id="in" data-stage="0">
+<rect class="halo" x="34.8" y="227.4" width="237.6" height="102.0" rx="12"/>
+<rect x="40.8" y="233.4" width="225.6" height="90.0" rx="9" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M40.8,261.4 V242.4 Q40.8,233.4 49.8,233.4 H257.4 Q266.4,233.4 266.4,242.4 V261.4 Z" fill="#0E7490"/>
+<text x="50.8" y="252.4" font-size="13" font-weight="700" style="fill:#FFFFFF">input_guard</text>
+<text x="50.8" y="279.4" font-size="12.3">code · regex + ownership</text>
+<text x="50.8" y="295.4" font-size="12.3">injection · other order</text>
+<text x="50.8" y="311.4" font-size="12.3">yes/no to pending</text>
+</g>
+<g class="nd built" data-id="rt" data-stage="0">
+<rect class="halo" x="324.6" y="227.4" width="246.0" height="102.0" rx="12"/>
+<rect x="330.6" y="233.4" width="234.0" height="90.0" rx="9" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M330.6,261.4 V242.4 Q330.6,233.4 339.6,233.4 H555.6 Q564.6,233.4 564.6,242.4 V261.4 Z" fill="#7C3AED"/>
+<text x="340.6" y="252.4" font-size="13" font-weight="700" style="fill:#FFFFFF">router</text>
+<text x="340.6" y="279.4" font-size="12.3">LLM · kartify-router</text>
+<text x="340.6" y="295.4" font-size="12.3">intent + slots + sentiment</text>
+<text x="340.6" y="311.4" font-size="12.3">BEFORE guardrail</text>
+</g>
+<g class="nd built" data-id="sp" data-stage="0">
+<rect class="halo" x="622.8" y="219.4" width="254.4" height="118.0" rx="12"/>
+<rect x="628.8" y="225.4" width="242.4" height="106.0" rx="9" fill="#FFFFFF" stroke="#0B8A6F" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M628.8,253.4 V234.4 Q628.8,225.4 637.8,225.4 H862.2 Q871.2,225.4 871.2,234.4 V253.4 Z" fill="#0B8A6F"/>
+<text x="638.8" y="244.4" font-size="13" font-weight="700" style="fill:#FFFFFF">specialists</text>
+<text x="638.8" y="271.4" font-size="12.3">order_facts F1..Fn</text>
+<text x="638.8" y="287.4" font-size="12.3">refund_engine D1</text>
+<text x="638.8" y="303.4" font-size="12.3">policy_search RR-3…</text>
+<text x="638.8" y="319.4" font-size="12.3">auto case K1</text>
+</g>
+<g class="nd built" data-id="rs" data-stage="0">
+<rect class="halo" x="937.8" y="227.4" width="246.0" height="102.0" rx="12"/>
+<rect x="943.8" y="233.4" width="234.0" height="90.0" rx="9" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M943.8,261.4 V242.4 Q943.8,233.4 952.8,233.4 H1168.8 Q1177.8,233.4 1177.8,242.4 V261.4 Z" fill="#EA580C"/>
+<text x="953.8" y="252.4" font-size="13" font-weight="700" style="fill:#FFFFFF">responder</text>
+<text x="953.8" y="279.4" font-size="12.3">LLM · kartify-responder</text>
+<text x="953.8" y="295.4" font-size="12.3">evidence pack only</text>
+<text x="953.8" y="311.4" font-size="12.3">AFTER guardrail</text>
+</g>
+<g class="nd built" data-id="cr" data-stage="0">
+<rect class="halo" x="1240.2" y="227.4" width="262.8" height="102.0" rx="12"/>
+<rect x="1246.2" y="233.4" width="250.8" height="90.0" rx="9" fill="#FFFFFF" stroke="#B4322A" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M1246.2,261.4 V242.4 Q1246.2,233.4 1255.2,233.4 H1488.0 Q1497.0,233.4 1497.0,242.4 V261.4 Z" fill="#B4322A"/>
+<text x="1256.2" y="252.4" font-size="13" font-weight="700" style="fill:#FFFFFF">critique#n</text>
+<text x="1256.2" y="279.4" font-size="12.3">code verifier: $, dates, IDs</text>
+<text x="1256.2" y="295.4" font-size="12.3">LLM critic: claim by claim</text>
+<text x="1256.2" y="311.4" font-size="12.3">pass = all supported</text>
+</g>
+<g class="nd built" data-id="rv" data-stage="0">
+<rect class="halo" x="1240.2" y="478.6" width="262.8" height="86.0" rx="12"/>
+<rect x="1246.2" y="484.6" width="250.8" height="74.0" rx="9" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M1246.2,512.6 V493.6 Q1246.2,484.6 1255.2,484.6 H1488.0 Q1497.0,484.6 1497.0,493.6 V512.6 Z" fill="#EA580C"/>
+<text x="1256.2" y="503.6" font-size="13" font-weight="700" style="fill:#FFFFFF">revise#n</text>
+<text x="1256.2" y="530.6" font-size="12.3">LLM · fixes only the issues</text>
+<text x="1256.2" y="546.6" font-size="12.3">max 2 rounds</text>
+</g>
+<g class="nd built" data-id="gd" data-stage="0">
+<rect class="halo" x="937.8" y="470.6" width="246.0" height="102.0" rx="12"/>
+<rect x="943.8" y="476.6" width="234.0" height="90.0" rx="9" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M943.8,504.6 V485.6 Q943.8,476.6 952.8,476.6 H1168.8 Q1177.8,476.6 1177.8,485.6 V504.6 Z" fill="#0E7490"/>
+<text x="953.8" y="495.6" font-size="13" font-weight="700" style="fill:#FFFFFF">guard</text>
+<text x="953.8" y="522.6" font-size="12.3">best draft if budget spent</text>
+<text x="953.8" y="538.6" font-size="12.3">local LLM guard (no gateway)</text>
+<text x="953.8" y="554.6" font-size="12.3">repetition check</text>
+</g>
+<g class="nd built" data-id="fin" data-stage="0">
+<rect class="halo" x="622.8" y="470.6" width="254.4" height="102.0" rx="12"/>
+<rect x="628.8" y="476.6" width="242.4" height="90.0" rx="9" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M628.8,504.6 V485.6 Q628.8,476.6 637.8,476.6 H862.2 Q871.2,476.6 871.2,485.6 V504.6 Z" fill="#334155"/>
+<text x="638.8" y="495.6" font-size="13" font-weight="700" style="fill:#FFFFFF">finalize</text>
+<text x="638.8" y="522.6" font-size="12.3">reply + citations</text>
+<text x="638.8" y="538.6" font-size="12.3">pending confirmation?</text>
+<text x="638.8" y="554.6" font-size="12.3">chat ends?</text>
+</g>
+<g class="nd built" data-id="act" data-stage="0">
+<rect class="halo" x="324.6" y="470.6" width="246.0" height="102.0" rx="12"/>
+<rect x="330.6" y="476.6" width="234.0" height="90.0" rx="9" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M330.6,504.6 V485.6 Q330.6,476.6 339.6,476.6 H555.6 Q564.6,476.6 564.6,485.6 V504.6 Z" fill="#1D4ED8"/>
+<text x="340.6" y="495.6" font-size="13" font-weight="700" style="fill:#FFFFFF">action</text>
+<text x="340.6" y="522.6" font-size="12.3">customer said yes</text>
+<text x="340.6" y="538.6" font-size="12.3">create return / replacement</text>
+<text x="340.6" y="554.6" font-size="12.3">/ warranty request</text>
+</g>
+<g class="nd built" data-id="esc" data-stage="0">
+<rect class="halo" x="34.8" y="470.6" width="237.6" height="102.0" rx="12"/>
+<rect x="40.8" y="476.6" width="225.6" height="90.0" rx="9" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5" filter="url(#av-02-turn-workflow-shadow)"/>
+<path d="M40.8,504.6 V485.6 Q40.8,476.6 49.8,476.6 H257.4 Q266.4,476.6 266.4,485.6 V504.6 Z" fill="#BE185D"/>
+<text x="50.8" y="495.6" font-size="13" font-weight="700" style="fill:#FFFFFF">escalate</text>
+<text x="50.8" y="522.6" font-size="12.3">LLM case writer</text>
+<text x="50.8" y="538.6" font-size="12.3">ticket for a specialist</text>
+<text x="50.8" y="554.6" font-size="12.3">angry · blocked · low quality</text>
+</g>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-24.5" y="-27" width="49.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">query</text><animateMotion path="M270.4,278.4 L326.6,278.4" dur="28.80s" begin="0.00s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></g>
+<circle cx="326.6" cy="278.4" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-28.0" y="-27" width="56.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">intent</text><animateMotion path="M568.6,278.4 L624.8,278.4" dur="28.80s" begin="2.40s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></g>
+<circle cx="624.8" cy="278.4" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-35.0" y="-27" width="70.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">evidence</text><animateMotion path="M875.2,278.4 L939.8,278.4" dur="28.80s" begin="4.80s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></g>
+<circle cx="939.8" cy="278.4" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-24.5" y="-27" width="49.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">draft</text><animateMotion path="M1181.8,278.4 L1242.2,278.4" dur="28.80s" begin="7.20s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></g>
+<circle cx="1242.2" cy="278.4" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#B4322A" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-28.0" y="-27" width="56.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">issues</text><animateMotion path="M1351.6,327.4 L1351.6,480.6" dur="28.80s" begin="9.60s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></g>
+<circle cx="1351.6" cy="480.6" r="10" fill="none" stroke="#B4322A" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-35.0" y="-27" width="70.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">draft v2</text><animateMotion path="M1391.6,480.6 L1391.6,327.4" dur="28.80s" begin="12.00s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></g>
+<circle cx="1391.6" cy="327.4" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#0B8A6F" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-21.0" y="-27" width="42.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">pass</text><animateMotion path="M1331.6,327.4 L1331.6,521.6 L1181.8,521.6" dur="28.80s" begin="14.40s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></g>
+<circle cx="1181.8" cy="521.6" r="10" fill="none" stroke="#0B8A6F" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-24.5" y="-27" width="49.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">reply</text><animateMotion path="M939.8,521.6 L875.2,521.6" dur="28.80s" begin="16.80s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></g>
+<circle cx="875.2" cy="521.6" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-17.5" y="-27" width="35.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">yes</text><animateMotion path="M471.6,327.4 L471.6,472.6" dur="28.80s" begin="19.20s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></g>
+<circle cx="471.6" cy="472.6" r="10" fill="none" stroke="#1D4ED8" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#FF9900" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-21.0" y="-27" width="42.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">RR-…</text><animateMotion path="M568.6,521.6 L624.8,521.6" dur="28.80s" begin="21.60s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></g>
+<circle cx="624.8" cy="521.6" r="10" fill="none" stroke="#FF9900" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#BE185D" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-24.5" y="-27" width="49.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">human</text><animateMotion path="M423.6,327.4 L423.6,406.4 L153.6,406.4 L153.6,472.6" dur="28.80s" begin="24.00s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></g>
+<circle cx="153.6" cy="472.6" r="10" fill="none" stroke="#BE185D" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></circle>
+<g opacity="0"><circle r="7.5" fill="#B4322A" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-02-turn-workflow-glow)"/><rect x="-35.0" y="-27" width="70.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">handover</text><animateMotion path="M1060.8,570.6 L1060.8,624.0 L153.6,624.0 L153.6,570.6" dur="28.80s" begin="26.40s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.0683;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.0683;0.0685;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></g>
+<circle cx="153.6" cy="570.6" r="10" fill="none" stroke="#B4322A" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.0663;0.0991;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.0662;0.0663;0.0991;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></circle>
+<rect x="1560.0" y="0" width="474.0" height="743" fill="#F2F3F3"/>
+<text x="1572.0" y="44" font-size="15" font-weight="700">How it flows</text>
+<g class="lg l1 built" data-n="1"><g class="lb"><circle cx="1583.0" cy="72" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="0.00s" repeatCount="indefinite"/></circle><text x="1583.0" y="76" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">1</text></g>
+<text x="1602.0" y="76" font-size="12.5">Code checks first: empty, injection, other customers&#x27;</text>
+<text x="1602.0" y="91" font-size="12.5">orders, or a yes/no to a pending question</text>
+</g>
+<g class="lg l2 built" data-n="2"><g class="lb"><circle cx="1583.0" cy="111" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="2.40s" repeatCount="indefinite"/></circle><text x="1583.0" y="115" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">2</text></g>
+<text x="1602.0" y="115" font-size="12.5">The router classifies intent and slots; the plan picks</text>
+<text x="1602.0" y="130" font-size="12.5">which specialists run</text>
+</g>
+<g class="lg l3 built" data-n="3"><g class="lb"><circle cx="1583.0" cy="150" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="4.80s" repeatCount="indefinite"/></circle><text x="1583.0" y="154" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">3</text></g>
+<text x="1602.0" y="154" font-size="12.5">Facts, the policy decision and the clauses become one</text>
+<text x="1602.0" y="169" font-size="12.5">evidence pack with IDs</text>
+</g>
+<g class="lg l4 built" data-n="4"><g class="lb"><circle cx="1583.0" cy="189" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="7.20s" repeatCount="indefinite"/></circle><text x="1583.0" y="193" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">4</text></g>
+<text x="1602.0" y="193" font-size="12.5">The responder drafts from the evidence only, citing IDs</text>
+</g>
+<g class="lg l5 built" data-n="5"><g class="lb"><circle cx="1583.0" cy="213" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="9.60s" repeatCount="indefinite"/></circle><text x="1583.0" y="217" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">5</text></g>
+<text x="1602.0" y="217" font-size="12.5">A failed check sends the critic&#x27;s and verifier&#x27;s issues to</text>
+<text x="1602.0" y="232" font-size="12.5">the reviser</text>
+</g>
+<g class="lg l6 built" data-n="6"><g class="lb"><circle cx="1583.0" cy="252" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="12.00s" repeatCount="indefinite"/></circle><text x="1583.0" y="256" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">6</text></g>
+<text x="1602.0" y="256" font-size="12.5">The revised draft is checked again (Critique Loop, at most</text>
+<text x="1602.0" y="271" font-size="12.5">twice)</text>
+</g>
+<g class="lg l7 built" data-n="7"><g class="lb"><circle cx="1583.0" cy="291" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="14.40s" repeatCount="indefinite"/></circle><text x="1583.0" y="295" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">7</text></g>
+<text x="1602.0" y="295" font-size="12.5">A passing draft (or the best draft, if good enough) goes</text>
+<text x="1602.0" y="310" font-size="12.5">to the guard</text>
+</g>
+<g class="lg l8 built" data-n="8"><g class="lb"><circle cx="1583.0" cy="330" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="16.80s" repeatCount="indefinite"/></circle><text x="1583.0" y="334" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">8</text></g>
+<text x="1602.0" y="334" font-size="12.5">Safe replies are finalised with their citations and any</text>
+<text x="1602.0" y="349" font-size="12.5">pending confirmation</text>
+</g>
+<g class="lg l9 built" data-n="9"><g class="lb"><circle cx="1583.0" cy="369" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="19.20s" repeatCount="indefinite"/></circle><text x="1583.0" y="373" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">9</text></g>
+<text x="1602.0" y="373" font-size="12.5">&quot;Yes&quot; to a pending question runs the action tool - no</text>
+<text x="1602.0" y="388" font-size="12.5">model call</text>
+</g>
+<g class="lg l10 built" data-n="10"><g class="lb"><circle cx="1583.0" cy="408" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="21.60s" repeatCount="indefinite"/></circle><text x="1583.0" y="412" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">10</text></g>
+<text x="1602.0" y="412" font-size="12.5">The confirmation reply quotes the new request ID and its</text>
+<text x="1602.0" y="427" font-size="12.5">status</text>
+</g>
+<g class="lg l11 built" data-n="11"><g class="lb"><circle cx="1583.0" cy="447" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="24.00s" repeatCount="indefinite"/></circle><text x="1583.0" y="451" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">11</text></g>
+<text x="1602.0" y="451" font-size="12.5">Angry customers or a request for a person go straight to</text>
+<text x="1602.0" y="466" font-size="12.5">escalation</text>
+</g>
+<g class="lg l12 built" data-n="12"><g class="lb"><circle cx="1583.0" cy="486" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0808;0.0833;1" dur="28.80s" begin="26.40s" repeatCount="indefinite"/></circle><text x="1583.0" y="490" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">12</text></g>
+<text x="1602.0" y="490" font-size="12.5">Blocked or low-quality replies are handed over too, never</text>
+<text x="1602.0" y="505" font-size="12.5">shown</text>
+</g>
+</g></svg>

@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2096 890" width="2096" height="890" font-family="Amazon Ember, Inter, Arial, Helvetica, sans-serif" class="archviz-svg" data-uid="av-01-kartify-system-s6" role="img" aria-label="Kartify Support - multi-agent order assistant with an AI Gateway, MLflow and scenario testing">
+<title>Our map so far · Stage 7: Monitoring</title>
+<defs>
+<image id="av-01-kartify-system-s6-ic-generic-db" width="54" height="54" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAlMkI8PT4iLj0iLj0AAFUiLj0AVVUiLj4iLj0lKjcjMD8AAH8hMT0jLT4iLj0NOTkhMD0jMD5VVVUiMD0oKEMjMD8Af38jMD4oNUMfLz8AADMXLkUjMEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmlgnoAAAAQHRSTlMA/gXRqgPzA45vFPwCMjBOBkWFA8wTrQJyExAFC7IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEVOeRAAAAbVJREFUeNrtl9mWgyAMhoFgBJHFpZ2u7/+aE6x62orWtnM35kYPhE9CfnMIYynLhMgfR3IhMrbOctG/NEIUNxNNP/SMnVrZeQirawmAowHIWttjxy+XltNkqJRE5AkjjqrCzWtm84w5BWbwBql663bTDRtQrnNMm93H1QhSe7d7nNo5ryVEitnbufU6fgOULYZc0NFHy4fzL6yC6KNTq3+Y4oaDL7pE5KnsxMHCA7kpcp/E7zmaiF7KdxZTrA1yPz0HARwrlr9MNHlUyEFMJgIBLIX9EpAxS4AwmWjaIYQFpZRDCG3DUiEYLqNSlg4xVJKbZAgRQGk2rR7TKEYb06hbE0U2A5Duir2QKnt5nL64qhcSXp2cA0Qp4yhlSVLWh4MmKctRyhilPAsoz/T0ddtDnsxgW3taeC7nd5Dd0iicVs+/szo4cUtjxhYA9wUlnAprnbO2OIX7gvIKkC5gd0VuDeCuxEzLx1uA5B+1ATbABtgAG2ADbID/BAhrACEJKGkU/brLtkf6Vpm67uO66z4mr/vfNhzftzx/0XR93/b1jSd82niOre/x09Z3pvkWbzTf77f/v9aOF69UXY75AAAAAElFTkSuQmCC"/>
+<image id="av-01-kartify-system-s6-ic-internet" width="54" height="54" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAlMUEiLj0iLj0iLj0oKVAAAH8AVVU0ODsiLj0iLj0jMD4lKzcJOzwiLD0AAFUiLj0dKzsjMD4iMD0Af38jMD4jMD0jMD4dHTwiMD4kM0IXLkUeLj4lL0AkMEEAAP8kSEgmMUIhL0AkMEIjMEAkMkNVVVUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC5AIsXAAAAQHRSTlMA/tCr8ggCAwmQb/0TBi0DTBPNLgJzULMImRULILrQAQcuW0WDpwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA19EzKAAAAyhJREFUeNrtV4lym0AM3ZO91wvEduwcvfv/n1hpF2yMwQHamU5nqmQcY68e0tOTUAiZtkopVZGtpqv7d8utUvByjiml6PFyLQS4R8uZEE4IwfeRkN1KhHgS9Gri2K7036O74MZaa3h+b+oVQYQjdZTtQ3dZH5hztHldjBA4dcJmKrTWAflLEEUTySIqdwT84TASeaXUc0Dwy/i34P9Kwm1QGYHpXaWzMB7Un7RQujjyx7hqRmnOy3syDO8uAIPnwkRmiCzP3zlj3DygIwrKwhR+wNxYrw47g4CnJgPA7F6wmqAOzqDKljxNR8Co8PP0CmFrEIYBjbfTPGhB+TW6UZjAYwI2QE/WDY/dMgXBzVbJx3JbDVoR7YQygz64IcAXOaNVkvDcZ3XfxF8pPVySM/Q410IeUpUTSVrWp1Chv0D5TnIVBBDKD6M5YXOVE/mZwwF/AaLQ0/U6ZTnwoaK0wb4/pS4d8HfwQ5tpBJ/2qCpxURRqWAhz4Q97h+EvZjGjmcQdcqmuKoG7dzLGkdAayjwgsEllKZ2Tdi4VBAmspF7D0LvORUBhZB4hSwpoYzIrA3rg1AlAkQTJRQyDBVI3lJq59g2YaiJIU5ZWx0clDY1EIgCgh4bX1ez4iqh9gH9m8PfTgGRUQgZQRD4cZaxkCE00jrMD+GgCQvHqIk0zGgOLAAIC+D8BoDsuNqeAXASyHuATHnpGHZhSz5UAVT/CVJ7G+iaJJQCyPAXgxqgkyp/JYKJ/DKAUjkDRndEg+ps1YApgrMgkHN2XofJEYl4DDlovjCC0uZ0v+gNZQwzQxYwX0wXAvJXLNwMj54cl5+5rlp9SztyEt2fuutbIUiHWf8BKw0gxXH3S3aAyAF1MEvsOk5c35bIB3wzQfw8LUByzUrKR2XoqtOzMF4Bd90Gf+F1lHqwxGaAaVnGljQDW23+Afx0gvOADogOo1/t7DuOq6wUS3+3KOHb45IQ9ISAADj9Yg1b+BxPhCducCQKgP6+38JeXBdOi/261vyp7QllZjmpDFZ5wTyhLE9eb6qgyAqxt3G+UQkHA+2/VYkb4Df+8yX4jf9vmCvgLn2kdP2Z6Hk8AAAAASUVORK5CYII="/>
+<image id="av-01-kartify-system-s6-ic-server" width="54" height="54" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAlMkIiLj09Pj4iLT4iLTwlMT4iKjwAAH8lLj0iMD4eLj0iM0UkMUAAAP8nJ04jMD4AVVUfKj8hLjwhL0AkK0EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEPUqMAAAAQHRSTlMA/vUFeYUpHAIkeiASewEGjwMYTGsjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4t+CzwAAAMFJREFUeNrtl1sLhCAQRsfGNC9p2+X//9XtvdEdVhGCOa/agThEfACd2dFWwb329AcONf1AHfe1EgizmlSVSc33tapg0xU2hgBrL4kMgcFcOs9oOAJI0QX3ILiYgCcATbZQGrgCTxfwbIFbqQKr4wqW0vkyTBCNIzCRK4CTrnAOrOC1f6D9qypcgeDiV5BvoYPARuqXEO17KqRShTSuApIMzCgCEYhABCIQQUcBZizAmzzNo6t59rUMz+bp2zy+/+EL5f4Wq75u1LAAAAAASUVORK5CYII="/>
+<image id="av-01-kartify-system-s6-ic-user" width="54" height="54" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAlMUEiLj07PT4jKjsiLj4AVVUHPDwiLj0iLj4iLj0jMD4jLT0AAH8iLj0iMD0AAFUlKEgjMD4WKzkiMkIfLz8jMD4jMD4jMD4kMEAjL0BVVVUhMEAjMD4jLUEjLkBVAFUjL0AjL0AAAD8fHz8jM0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACh2DnaAAAAQHRSTlMA/vQGGo8DBc9usfktAk8qAwzUDxgksXORv9cDaFYzRwOHuwQIMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHVO3swAAAtVJREFUeNqtV+diozAMlgeeEGZm29v3/q94kklDWoZtrvqTGKP1WdYnANZFqPFXCdghVdDuezkEG1WuPqofres4inFWhAc57gFqx9lD/KXMdN8XpI7Oi8KZ8PenTA9CQdkxzzo7jOva0tIIaNL0GyjRZ3cI/1WAr7H0pE6NoMSQ3TNuGkBeGcWQlIA0qB+0JtEgT/RUpQBg8c1qnlfbMWbhJW6h5YzLFWSWNmYBnMmRnu9oKGgnioMwjA/LxSU5M0lHWCxnqsAxHqtIQRm8LYMtCN5DJAdKFL1Uy9HVPAqChtMG1AOlpyMG3P8a2IrgGDcgCIN644RiGNyR3joFHWlF3yhMtbyXUAdjJfYrWwmVOMa5eBdE4l0gP1zMk8A+52kjrR9g76k+H4EwHgNI6SiIAjvNOpJ2iR0JXQ8e30UgxT2KCgMv0aoZ0npqC+UNcXgL+arg84/1zJseZBqn6YPzHIngtf5NT2Rt8Wi5d991nOEw6B5p5C7ITCjmwXGGSLLavksQ1LmxFkGfuJHWZOf2Clu1rOB4JfXib2C0wvEg7lyOazJxqrfSIAbjFwJbBAi1qGvRwvv6eMF9f15PoEAOdeX7ODENJuN50shx/MXwsq2QLJKXJ/N6GyM8H7d4nEif3pcRlHHzgBaucwvqBUvVlJF2EYKob1ioP9S8nftOxvUDUeMJf+qNdAU9K9OGGLrYs4tJj8oU/2MMhxGuD90uqdk8ty03wa3QIna7jElQgfnQvFtD7TbLAFKEaZ9SQlSzBuLQYR9M3ZhVNloXZGrTTO3WZc7CYdrwY9pqjCbbQMg7aGkz4ZEhiLzR01SkIPt7IMwyTRrnrpRjKL4wkxz3fNM8xg3Mpd9joDcjWSOGDqp8fbpAAcV2F4Z3FOn0JM+t46dxSn6RASu0yBYt7GQAdslkwBSXIlsuhbkbYE9fmHnCGRqoNA4DO8U7HQpI7hUBXyD/AMthGxDhyCXGAAAAAElFTkSuQmCC"/>
+<image id="av-01-kartify-system-s6-ic-users" width="54" height="54" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAkMUEiLj04OjwAVVUiLj4jLj0jMD4iLj0FPD0kKjsiLj0iLj0iLT0AAH8AAFUiMDweLTwmKUsiMD4jMD4fLj4jMD4Af38jMD4dHTsjMkFVVVUkLUEAAP8hMkMjMD0jMEALLE0jMEAkSEgjMEAiL0AkL0AkL0AjL0AcOEYAVQAfMz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACP99A4AAAAQHRSTlMA/vQHA41R+s4GGW6uMAIDLxELUdMlswKSCFsDJQEUZJ8IowfVS5v3axIDKAAAAAAAAAAAAAAAAAAAAAAAAAAAClSFegAABA9JREFUeNqtV9li4yoMZTGbMY5jJ2k6nXb27d7//7+RANeAofXD6CFxjDhIcHRQCMmM+8+uIxWLbzlpG3oY3s+EjNXxx56b6NYwd78wxr6LqTr4GQf1/UpO9dknYhkNpu67QM1Pug7aOsKJCKqoHoTQStHh8SEdfJgHqpQWYmCUUVHLoiMLZb9sj48SEDKnkcD8i/R7aBmjsobQM6rApTMw5gBh2pw6IqnSfRyUEMT+KDixFFad/Y8ZJtBhA/ABSNLHQUEhBL7LYMhwNdUmgWdUb3iOpejplCQeQZnbAnC4ca/wY+q6zdEAmwF8XOnkAWwSdBUgC/qpSGjKIjDpWtsewJqvGz9i0mMWnuaRPYZMKoVLTgpwR891zCBbEn9DDif/DLEqVyEjrAKTglmlWJ/VAVNMRrQ7rHTaV1tPHJBUS96/TLABVGZMBpYw9dm98HnR8MRrRX39qoCkFAqO4cdNYjanrsO1HqSOr4PHV7cvJYGFxlQoOF+VlsdluLFYhLFUw7co9uB8w0qUXAqt9WCv8uaPkU9Sut5z7yadHWBQSG5hF+ntnM2HV8xmkIv7YnWIeFiI/JENWghVn7M6oHrChw6j7gyBqpOruoBdHL7hyBL4gM1xOqk25JC6lBuL6sIGK60dEMlm1QPOl1fJGIFZSk3EFOrEmIiQbtipkPGT/vfV4hOw2fzOHzuqC+f+KCQtVcigfsQkrsCf57y8kXhuy4mjIrFzzv1nYNTLKkWfsgCeAvX7lKahGLIQPoVXXopMwQq2FV+0GV8VQh+FaS7lAU5QFcvBjwGrfacgc1BjYeZus2+4hVNerz5RSb4kbrOBk+ojQAEtdqt5Xv3eu0WAQSa2uCCIxbXlZdEtqeewAqw1GE1jCq5MQWIKOnOE8u/DltMCQNL9Jnqd14Vr4Ib7kMYlPyyYlS5ujkcv2kvh6ur3/H9I7uzyihffU6Ot4CY1Dq0MXK4QXULlwO2xK1zbrQ4wF29jjgfOfW0UBf22nYB4Cu7juEIPKq/Wm/uIwUofBUr0RUjnQCZBGxSKw+EQrndYP571+k2VMI3mLbcR7yU8YgGaGicPVuAjk0fSJ2foRuh3ixSZFgEmr741Qi2/P74/n3uFN3m7is9nkWt5w8wlKHyQGK+Jrx0uXOvvIYy99j5VhnDSA/rAu7fOb/AEMg3GQn6q3mWuYortIG+1wrjAFY5VthF6YPy1tX6QYqh0zZujeWPT9LHNHBll7x4T6rtpgNudEDUKdamGgA1x3lnVmTbhffJQ38LWSGrPIIzVRE1FSutksNgmdtUB5toceOvi2/r9Q6Iz1f/z4B7qb0cATP3vggfw1fee/XkD4Jji6SYAE4esFYGm5S3ZMGhbKwChsztmrUumP2zkH9pf59coxhcETiwAAAAASUVORK5CYII="/>
+<image id="av-01-kartify-system-s6-is-python" width="22" height="22" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAAWZz+7lb/9VkAXKL/+lcAWZr//33//wAAWJsAVakAf3/97Fb/+k0AAP8AWZsAWZwAWJsAP38ALq797FX/6FX97Vb/8lf//zz+7lYAWJv/8FYAWZwATaD/7VYAYKj/qlX/vz//8Vb+7lYAf///AAD/8lf98VgA//8UZJYAJrEAVVX/31cAW6AAZpn///8AS5AAX38AAH8AAMj/3z9mmZmZzGYAf78AWKEAP68AP6L/f3/h2l4AAAAAAAAAAACqqXbEAAAAQHRSTlMA/f39/gsRAgEuBAIuJwFtz04EIE4VbNIFzpJvrSmU/wMET64CAayNAS4TAwzUBQELCAIOCAUFBDEQJAIjAAAA5NSTVwAAAwRJREFUeNqll+d24jAQhccqtix3AjZtqenJbrK9vv9z7cjGINkiCHJ/QMjRfNaMpsgAx5VGkZQyilK4QHIgtV/RQJ5FSQf1ly/DWv6nGhk52+NKGWbz3GuVz6cFbkg62l/Da5Yz1B5Q/5iGcO/4/OLjwdbTKBm4ePEEIT7O2ECr5dSFEA1ytM8L9KJPKE7HIYIQd5tj3P0+geU/UzdABoMBTC2RCE860QJe5XsAamHzfSkAT33usXcA1Kl7l+7gV5sDzJIMbwPu0zSVqdX3A+DHWImLfv3uU8Q/SPq+GYpwv553Cjg1DDV1AKKcKSUrCDoFXGjle1wfBKG1qqFO+AL+nB2JuwVAUJSWBy8izPul5yQFIKRLiOSceecCkBCLxgsJmau9DiB00W7hc34ZgIxA1BsonO0NAMEojBFgL3yrmPfIdcB254OzB2wO8cGe0AmHG3WGzg6wB1HqAMLhBUMQutovM4CJBiAkhpVzDJmaCzA07OkQg2AD2NI6nz4ARqAPGPQBLM+K8M+VrsevKtob057QDaz7AMYKtXjME0PxsKw69moHa4sL2DT+3U1IV7RrfiQG6vkl7YtYVAOezGNkeW1PXIT1iF3l3kwkPKvY0b5OpL+qmoxUfoCtoz2msmiq0Wgnv8fEGbDAQ1DVqPUT5qWJO2BTV2OqB6EGOHuwGy/6ID8L0HbVSJtmZwDoNmgng9ZV3QG04mI/WhSBHQHQI7ptOur+bol3Q6Wl2w6q2w2Yw/EaojCrZQKwdY9G/KDR7gNAdAb84f4Xd7L1WbffD3duu+Arfe8CzIDEggul47eUwAR0YxibnjsANE7Thi8DULpdKHcu3QGlSdOR3QDUVrcY9tIRYClnBHwbi5kT4EYEkz6gwgQIKvx/chKAFTq0+FCVQ+RiBwhuTr6yBLCwTAB1jCoN+Ol3HizSmW0OdO+Gb+gF4jttnOz+rGbPjvb1PZhv7raT/UCrbmcJB2d7XMmbzzhO4jgeNUW4Fue8Pgu+1p/HbRf80xARBKvVKgjeKt//IT8zqNSoCVEAAAAASUVORK5CYII="/>
+<marker id="av-01-kartify-system-s6-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545B64"/></marker>
+<marker id="av-01-kartify-system-s6-mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E7157B"/></marker>
+<marker id="av-01-kartify-system-s6-mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF9900"/></marker>
+<filter id="av-01-kartify-system-s6-glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#FF9900" flood-opacity=".9"/></filter>
+<filter id="av-01-kartify-system-s6-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F1B2D" flood-opacity=".12"/></filter>
+</defs>
+<style>
+.av-01-kartify-system-s6 text{fill:#232F3E}
+.av-01-kartify-system-s6 .fl .ln{fill:none;stroke:#545B64;stroke-width:1.7}
+.av-01-kartify-system-s6 .fl.dsh .ln{stroke-dasharray:5 4}
+.av-01-kartify-system-s6 .fl .ant{fill:none;stroke:#FF9900;stroke-width:3;stroke-dasharray:7 11;opacity:0}
+.av-01-kartify-system-s6 .bdg circle{fill:#232F3E}
+.av-01-kartify-system-s6 .bdg text{fill:#fff;font-weight:700;font-size:12px}
+.av-01-kartify-system-s6 .future{opacity:.13;filter:grayscale(1)}
+.av-01-kartify-system-s6 .deleted{opacity:.35;filter:grayscale(1)}
+.av-01-kartify-system-s6 .new .ln{stroke:#E7157B;stroke-width:2.4}
+.av-01-kartify-system-s6 .new .ant{opacity:1;stroke:#E7157B;animation:av-01-kartify-system-s6-ants 1.1s linear infinite}
+.av-01-kartify-system-s6 .new .bdg circle{fill:#E7157B}
+.av-01-kartify-system-s6 .nd.new .halo{opacity:1;animation:av-01-kartify-system-s6-pulse 1.6s ease-in-out infinite}
+.av-01-kartify-system-s6 .nd .halo{opacity:0;fill:none;stroke:#E7157B;stroke-width:3}
+.av-01-kartify-system-s6 .lg.new text{fill:#E7157B}
+.av-01-kartify-system-s6 .lg.future{opacity:.25}
+.av-01-kartify-system-s6 .cap text{fill:#fff}
+@keyframes av-01-kartify-system-s6-ants{to{stroke-dashoffset:-36}}
+@keyframes av-01-kartify-system-s6-pulse{0%,100%{stroke-opacity:.25}50%{stroke-opacity:1}}
+@media (prefers-reduced-motion:reduce){.av-01-kartify-system-s6 *{animation:none!important}}
+</style>
+<g class="av-01-kartify-system-s6">
+<rect x="0" y="0" width="2096" height="890" fill="#FFFFFF"/>
+<text x="36" y="44" font-size="22" font-weight="700">Our map so far · Stage 7: Monitoring</text>
+<text x="36" y="68" font-size="13" fill="#5F6B7A">New at this stop (pink): MLflow traces, session runs, gateway traces, support desk, customer feedback.. Solid = already built · faded = still to come.</text>
+<g class="gp built" data-id="app" data-stage="1">
+<rect x="205.6" y="110.0" width="702.4" height="516.8" rx="4" fill="#FFF7EF" stroke="#ED7100" stroke-width="1.4" stroke-dasharray="6 4"/>
+<use href="#av-01-kartify-system-s6-is-python" x="211.6" y="113.0"/>
+<text x="239.6" y="129.0" font-size="12.5" font-weight="700" fill="#B35400">Streamlit app · Docker (Render free web service or local)</text></g>
+<g class="gp built" data-id="mlf" data-stage="3">
+<rect x="919.6" y="110.0" width="425.2" height="516.8" rx="4" fill="none" stroke="#00A4A6" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="929.6" y="129.0" font-size="12.5" font-weight="700" fill="#00A4A6">MLflow 3 server</text></g>
+<g class="gp built" data-id="prov" data-stage="4">
+<rect x="1381.6" y="154.8" width="198.4" height="427.2" rx="4" fill="none" stroke="#879196" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="1391.6" y="173.8" font-size="12.5" font-weight="700" fill="#545B64">Model providers</text></g>
+<g class="gp new" data-id="qa" data-stage="6">
+<rect x="205.6" y="666.8" width="1139.2" height="184.0" rx="4" fill="none" stroke="#879196" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="215.6" y="685.8" font-size="12.5" font-weight="700" fill="#545B64">Quality loop</text></g>
+<g class="fl f1 built " data-n="1" data-stage="0">
+<path class="ln" d="M151.0,246.8 L204.8,246.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M151.0,246.8 L204.8,246.8"/>
+<g class="bdg"><circle cx="162.8" cy="246.8" r="11"></circle><text x="162.8" y="250.8" text-anchor="middle">1</text></g></g>
+<g class="fl f2 built " data-n="2" data-stage="2">
+<path class="ln" d="M455.2,246.8 L490.4,246.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M455.2,246.8 L490.4,246.8"/>
+<g class="bdg"><circle cx="462.9" cy="246.8" r="11"></circle><text x="462.9" y="250.8" text-anchor="middle">2</text></g></g>
+<g class="fl f3 built " data-n="3" data-stage="1">
+<path class="ln" d="M632.4,303.8 L632.4,357.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M632.4,303.8 L632.4,357.8"/>
+<g class="bdg"><circle cx="632.4" cy="315.7" r="11"></circle><text x="632.4" y="319.7" text-anchor="middle">3</text></g></g>
+<g class="fl f4 built " data-n="4" data-stage="1">
+<path class="ln" d="M592.4,455.8 L592.4,495.8 L556.8,495.8 L556.8,535.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M592.4,455.8 L592.4,495.8 L556.8,495.8 L556.8,535.8"/>
+<g class="bdg"><circle cx="592.4" cy="481.2" r="11"></circle><text x="592.4" y="485.2" text-anchor="middle">4</text></g></g>
+<g class="fl f5 built " data-n="5" data-stage="4">
+<path class="ln" d="M774.4,234.8 L844.5,234.8 L844.5,228.4 L914.6,228.4" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M774.4,234.8 L844.5,234.8 L844.5,228.4 L914.6,228.4"/>
+<g class="bdg"><circle cx="806.7" cy="234.8" r="11"></circle><text x="806.7" y="238.8" text-anchor="middle">5</text></g></g>
+<g class="fl f6 built " data-n="6" data-stage="5">
+<path class="ln" d="M1190.2,226.4 L1320.0,226.4 L1320.0,253.2 L1449.8,253.2" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M1190.2,226.4 L1320.0,226.4 L1320.0,253.2 L1449.8,253.2"/>
+<g class="bdg"><circle cx="1253.2" cy="226.4" r="11"></circle><text x="1253.2" y="230.4" text-anchor="middle">6</text></g></g>
+<g class="fl f7 built  dsh" data-n="7" data-stage="5">
+<path class="ln" d="M1190.2,254.4 L1329.6,254.4 L1329.6,470.8 L1449.8,470.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M1190.2,254.4 L1329.6,254.4 L1329.6,470.8 L1449.8,470.8"/>
+<g class="bdg"><circle cx="1294.9" cy="254.4" r="11"></circle><text x="1294.9" y="258.4" text-anchor="middle">7</text></g></g>
+<g class="fl f8 built " data-n="8" data-stage="2">
+<path class="ln" d="M672.4,455.8 L672.4,495.8 L724.8,495.8 L724.8,535.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M672.4,455.8 L672.4,495.8 L724.8,495.8 L724.8,535.8"/>
+<g class="bdg"><circle cx="672.4" cy="484.9" r="11"></circle><text x="672.4" y="488.9" text-anchor="middle">8</text></g></g>
+<g class="fl f9 built " data-n="9" data-stage="3">
+<path class="ln" d="M774.4,260.8 L876.0,260.8 L876.0,450.4 L914.6,450.4" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M774.4,260.8 L876.0,260.8 L876.0,450.4 L914.6,450.4"/>
+<g class="bdg"><circle cx="847.0" cy="260.8" r="11"></circle><text x="847.0" y="264.8" text-anchor="middle">9</text></g></g>
+<g class="fl f10 built  dsh" data-n="10" data-stage="4">
+<path class="ln" d="M1052.4,297.4 L1052.4,415.4" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M1052.4,297.4 L1052.4,415.4"/>
+<g class="bdg"><circle cx="1052.4" cy="323.4" r="11"></circle><text x="1052.4" y="327.4" text-anchor="middle">10</text></g></g>
+<g class="fl f11 new  dsh" data-n="11" data-stage="6">
+<path class="ln" d="M724.8,625.8 L724.8,653.8 L120.0,653.8 L120.0,625.8" marker-end="url(#av-01-kartify-system-s6-mn)"/>
+<path class="ant" d="M724.8,625.8 L724.8,653.8 L120.0,653.8 L120.0,625.8"/>
+<g class="bdg"><circle cx="607.4" cy="653.8" r="11"></circle><text x="607.4" y="657.8" text-anchor="middle">11</text></g></g>
+<g class="fl f12 future " data-n="12" data-stage="7">
+<path class="ln" d="M330.0,717.8 L330.0,295.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M330.0,717.8 L330.0,295.8"/>
+<g class="bdg"><circle cx="330.0" cy="625.0" r="11"></circle><text x="330.0" y="629.0" text-anchor="middle">12</text></g></g>
+<g class="fl f13 future " data-n="13" data-stage="7">
+<path class="ln" d="M484.6,758.8 L721.4,758.8" marker-end="url(#av-01-kartify-system-s6-ma)"/>
+<path class="ant" d="M484.6,758.8 L721.4,758.8"/>
+<g class="bdg"><circle cx="536.7" cy="758.8" r="11"></circle><text x="536.7" y="762.8" text-anchor="middle">13</text></g></g>
+<g class="nd built" data-id="cust" data-stage="0">
+<rect class="halo" x="86.0" y="212.8" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-user" x="93.0" y="219.8"/>
+<text x="120.0" y="288.8" font-size="12" font-weight="700" text-anchor="middle">Customer</text>
+<text x="120.0" y="301.8" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">chat UI</text>
+</g>
+<g class="nd new" data-id="spec" data-stage="6">
+<rect class="halo" x="86.0" y="532.8" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-users" x="93.0" y="539.8"/>
+<text x="120.0" y="608.8" font-size="12" font-weight="700" text-anchor="middle">Support specialist</text>
+<text x="120.0" y="621.8" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">Support desk</text>
+</g>
+<g class="nd built" data-id="ui" data-stage="1">
+<rect class="halo" x="202.8" y="195.8" width="254.4" height="102.0" rx="12"/>
+<rect x="208.8" y="201.8" width="242.4" height="90.0" rx="9" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M208.8,229.8 V210.8 Q208.8,201.8 217.8,201.8 H442.2 Q451.2,201.8 451.2,210.8 V229.8 Z" fill="#EA580C"/>
+<text x="218.8" y="220.8" font-size="13" font-weight="700" style="fill:#FFFFFF">Streamlit pages</text>
+<text x="218.8" y="247.8" font-size="12.3">chat · simulator · desk</text>
+<text x="218.8" y="263.8" font-size="12.3">policies · observability</text>
+<text x="218.8" y="279.8" font-size="12.3">lifecycle</text>
+</g>
+<g class="nd built" data-id="graph" data-stage="2">
+<rect class="halo" x="488.4" y="187.8" width="288.0" height="118.0" rx="12"/>
+<rect x="494.4" y="193.8" width="276.0" height="106.0" rx="9" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M494.4,221.8 V202.8 Q494.4,193.8 503.4,193.8 H761.4 Q770.4,193.8 770.4,202.8 V221.8 Z" fill="#7C3AED"/>
+<text x="504.4" y="212.8" font-size="13" font-weight="700" style="fill:#FFFFFF">LangGraph workflow</text>
+<text x="504.4" y="239.8" font-size="12.3">input guard → router</text>
+<text x="504.4" y="255.8" font-size="12.3">specialists → responder</text>
+<text x="504.4" y="271.8" font-size="12.3">critique ⇄ revise → guard</text>
+<text x="504.4" y="287.8" font-size="12.3">action · escalate</text>
+</g>
+<g class="nd built" data-id="tools" data-stage="1">
+<rect class="halo" x="488.4" y="355.8" width="288.0" height="102.0" rx="12"/>
+<rect x="494.4" y="361.8" width="276.0" height="90.0" rx="9" fill="#FFFFFF" stroke="#0B8A6F" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M494.4,389.8 V370.8 Q494.4,361.8 503.4,361.8 H761.4 Q770.4,361.8 770.4,370.8 V389.8 Z" fill="#0B8A6F"/>
+<text x="504.4" y="380.8" font-size="13" font-weight="700" style="fill:#FFFFFF">Specialist tools (code)</text>
+<text x="504.4" y="407.8" font-size="12.3">order facts (date maths)</text>
+<text x="504.4" y="423.8" font-size="12.3">refund engine · RR/SD/WR/PC</text>
+<text x="504.4" y="439.8" font-size="12.3">policy BM25 retriever</text>
+</g>
+<g class="nd built" data-id="orders" data-stage="0">
+<rect class="halo" x="522.8" y="532.8" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-generic-db" x="529.8" y="539.8"/>
+<text x="556.8" y="608.8" font-size="12" font-weight="700" text-anchor="middle">Orders (SQLite)</text>
+<text x="556.8" y="621.8" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">read-only · own orders</text>
+</g>
+<g class="nd built" data-id="ops" data-stage="2">
+<rect class="halo" x="690.8" y="532.8" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-generic-db" x="697.8" y="539.8"/>
+<text x="724.8" y="608.8" font-size="12" font-weight="700" text-anchor="middle">Ops store</text>
+<text x="724.8" y="621.8" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">requests · cases</text>
+</g>
+<g class="nd built" data-id="gw" data-stage="4">
+<rect class="halo" x="912.6" y="181.4" width="279.6" height="118.0" rx="12"/>
+<rect x="918.6" y="187.4" width="267.6" height="106.0" rx="9" fill="#FFFFFF" stroke="#B4322A" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M918.6,215.4 V196.4 Q918.6,187.4 927.6,187.4 H1177.2 Q1186.2,187.4 1186.2,196.4 V215.4 Z" fill="#B4322A"/>
+<text x="928.6" y="206.4" font-size="13" font-weight="700" style="fill:#FFFFFF">AI Gateway</text>
+<text x="928.6" y="233.4" font-size="12.3">kartify-router · BEFORE guard</text>
+<text x="928.6" y="249.4" font-size="12.3">kartify-responder · AFTER guard</text>
+<text x="928.6" y="265.4" font-size="12.3">kartify-critic · judge · simulator</text>
+<text x="928.6" y="281.4" font-size="12.3">budget $20/day → 429</text>
+</g>
+<g class="nd built" data-id="track" data-stage="3">
+<rect class="halo" x="912.6" y="413.4" width="279.6" height="102.0" rx="12"/>
+<rect x="918.6" y="419.4" width="267.6" height="90.0" rx="9" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M918.6,447.4 V428.4 Q918.6,419.4 927.6,419.4 H1177.2 Q1186.2,419.4 1186.2,428.4 V447.4 Z" fill="#0E7490"/>
+<text x="928.6" y="438.4" font-size="13" font-weight="700" style="fill:#FFFFFF">Tracking &amp; registry</text>
+<text x="928.6" y="465.4" font-size="12.3">trace per turn + assessments</text>
+<text x="928.6" y="481.4" font-size="12.3">run per session / suite</text>
+<text x="928.6" y="497.4" font-size="12.3">Prompt Registry (versions)</text>
+</g>
+<g class="nd built" data-id="bridge" data-stage="5">
+<rect class="halo" x="1446.8" y="219.2" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-server" x="1453.8" y="226.2"/>
+<text x="1480.8" y="295.2" font-size="12" font-weight="700" text-anchor="middle">Codex bridge</text>
+<text x="1480.8" y="308.2" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">local · tool-call</text>
+<text x="1480.8" y="320.2" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">emulation</text>
+</g>
+<g class="nd built" data-id="openai" data-stage="5">
+<rect class="halo" x="1446.8" y="436.8" width="68" height="68" rx="10"/>
+<use href="#av-01-kartify-system-s6-ic-internet" x="1453.8" y="443.8"/>
+<text x="1480.8" y="512.8" font-size="12" font-weight="700" text-anchor="middle">OpenAI API</text>
+<text x="1480.8" y="525.8" font-size="10.5" font-style="italic" text-anchor="middle" fill="#5F6B7A">Render route</text>
+</g>
+<g class="nd future" data-id="lw" data-stage="7">
+<rect class="halo" x="173.4" y="715.8" width="313.2" height="86.0" rx="12"/>
+<rect x="179.4" y="721.8" width="301.2" height="74.0" rx="9" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M179.4,749.8 V730.8 Q179.4,721.8 188.4,721.8 H471.6 Q480.6,721.8 480.6,730.8 V749.8 Z" fill="#BE185D"/>
+<text x="189.4" y="740.8" font-size="13" font-weight="700" style="fill:#FFFFFF">LangWatch Scenario</text>
+<text x="189.4" y="767.8" font-size="12.3">17 scenarios · simulator + judge</text>
+<text x="189.4" y="783.8" font-size="12.3">code expectations</text>
+</g>
+<g class="nd future" data-id="res" data-stage="7">
+<rect class="halo" x="719.4" y="715.8" width="279.6" height="86.0" rx="12"/>
+<rect x="725.4" y="721.8" width="267.6" height="74.0" rx="9" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" filter="url(#av-01-kartify-system-s6-shadow)"/>
+<path d="M725.4,749.8 V730.8 Q725.4,721.8 734.4,721.8 H984.0 Q993.0,721.8 993.0,730.8 V749.8 Z" fill="#334155"/>
+<text x="735.4" y="740.8" font-size="13" font-weight="700" style="fill:#FFFFFF">Suite results</text>
+<text x="735.4" y="767.8" font-size="12.3">runs/scenarios/*.json</text>
+<text x="735.4" y="783.8" font-size="12.3">kartify-scenarios runs</text>
+</g>
+<g opacity="0"><circle r="7.5" fill="#E7157B" stroke="#FFFFFF" stroke-width="2.5" filter="url(#av-01-kartify-system-s6-glow)"/><rect x="-31.5" y="-27" width="63.0" height="17" rx="8.5" fill="#232F3E"/><text x="0" y="-14.5" font-size="10.5" font-weight="700" text-anchor="middle" style="fill:#FFFFFF">approve</text><animateMotion path="M724.8,625.8 L724.8,653.8 L120.0,653.8 L120.0,625.8" dur="2.60s" begin="0.00s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.6200;1"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0001;0.6200;0.6202;1" dur="2.60s" begin="0.00s" repeatCount="indefinite"/></g>
+<circle cx="120.0" cy="625.8" r="10" fill="none" stroke="#E7157B" stroke-width="3" opacity="0"><animate attributeName="r" values="10;10;34;34" keyTimes="0;0.6014;0.8990;1" dur="2.60s" begin="0.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.6013;0.6014;0.8990;1" dur="2.60s" begin="0.00s" repeatCount="indefinite"/></circle>
+<rect x="1622.16" y="0" width="473.8399999999999" height="890" fill="#F2F3F3"/>
+<text x="1634.16" y="44" font-size="15" font-weight="700">Map so far: Stage 7 · Monitoring</text>
+<g class="lg l1 built" data-n="1"><g class="lb"><circle cx="1645.16" cy="72" r="11" fill="#232F3E"></circle><text x="1645.16" y="76" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">1</text></g>
+<text x="1664.16" y="76" font-size="12.5">The customer picks their order and asks a question in the</text>
+<text x="1664.16" y="91" font-size="12.5">chat</text>
+</g>
+<g class="lg l2 built" data-n="2"><g class="lb"><circle cx="1645.16" cy="111" r="11" fill="#232F3E"></circle><text x="1645.16" y="115" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">2</text></g>
+<text x="1664.16" y="115" font-size="12.5">Each message runs one turn of the LangGraph workflow with</text>
+<text x="1664.16" y="130" font-size="12.5">the session&#x27;s memory</text>
+</g>
+<g class="lg l3 built" data-n="3"><g class="lb"><circle cx="1645.16" cy="150" r="11" fill="#232F3E"></circle><text x="1645.16" y="154" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">3</text></g>
+<text x="1664.16" y="154" font-size="12.5">The router&#x27;s plan calls specialist tools: facts, policy</text>
+<text x="1664.16" y="169" font-size="12.5">decision, policy clauses</text>
+</g>
+<g class="lg l4 built" data-n="4"><g class="lb"><circle cx="1645.16" cy="189" r="11" fill="#232F3E"></circle><text x="1645.16" y="193" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">4</text></g>
+<text x="1664.16" y="193" font-size="12.5">Order lookup is scoped to the signed-in customer in the</text>
+<text x="1664.16" y="208" font-size="12.5">SQL itself</text>
+</g>
+<g class="lg l5 built" data-n="5"><g class="lb"><circle cx="1645.16" cy="228" r="11" fill="#232F3E"></circle><text x="1645.16" y="232" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">5</text></g>
+<text x="1664.16" y="232" font-size="12.5">Router, responder, critic and reviser call named gateway</text>
+<text x="1664.16" y="247" font-size="12.5">endpoints (OpenAI format)</text>
+</g>
+<g class="lg l6 built" data-n="6"><g class="lb"><circle cx="1645.16" cy="267" r="11" fill="#232F3E"></circle><text x="1645.16" y="271" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">6</text></g>
+<text x="1664.16" y="271" font-size="12.5">Locally the gateway&#x27;s provider is the Codex bridge (your</text>
+<text x="1664.16" y="286" font-size="12.5">ChatGPT subscription)</text>
+</g>
+<g class="lg l7 built" data-n="7"><g class="lb"><circle cx="1645.16" cy="306" r="11" fill="#232F3E"></circle><text x="1645.16" y="310" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">7</text></g>
+<text x="1664.16" y="310" font-size="12.5">On Render the same endpoints point at OpenAI - the app</text>
+<text x="1664.16" y="325" font-size="12.5">code does not change</text>
+</g>
+<g class="lg l8 built" data-n="8"><g class="lb"><circle cx="1645.16" cy="345" r="11" fill="#232F3E"></circle><text x="1645.16" y="349" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">8</text></g>
+<text x="1664.16" y="349" font-size="12.5">After the customer says yes, the action tool writes the</text>
+<text x="1664.16" y="364" font-size="12.5">return request or case</text>
+</g>
+<g class="lg l9 built" data-n="9"><g class="lb"><circle cx="1645.16" cy="384" r="11" fill="#232F3E"></circle><text x="1645.16" y="388" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">9</text></g>
+<text x="1664.16" y="388" font-size="12.5">Every turn is an MLflow trace (node, LLM, tool, retriever</text>
+<text x="1664.16" y="403" font-size="12.5">spans) with quality assessments</text>
+</g>
+<g class="lg l10 built" data-n="10"><g class="lb"><circle cx="1645.16" cy="423" r="11" fill="#232F3E"></circle><text x="1645.16" y="427" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">10</text></g>
+<text x="1664.16" y="427" font-size="12.5">The gateway writes its own trace per call, with guardrail</text>
+<text x="1664.16" y="442" font-size="12.5">spans, token usage and cost</text>
+</g>
+<g class="lg l11 new" data-n="11"><g class="lb"><circle cx="1645.16" cy="462" r="11" fill="#E7157B"></circle><text x="1645.16" y="466" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">11</text></g>
+<text x="1664.16" y="466" font-size="12.5">Refunds above $100 and escalated cases wait for a</text>
+<text x="1664.16" y="481" font-size="12.5">specialist on the Support desk</text>
+</g>
+<g class="lg l12 future" data-n="12"><g class="lb"><circle cx="1645.16" cy="501" r="11" fill="#232F3E"></circle><text x="1645.16" y="505" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">12</text></g>
+<text x="1664.16" y="505" font-size="12.5">Scenario tests drive the same agent with simulated</text>
+<text x="1664.16" y="520" font-size="12.5">customers and grade it</text>
+</g>
+<g class="lg l13 future" data-n="13"><g class="lb"><circle cx="1645.16" cy="540" r="11" fill="#232F3E"></circle><text x="1645.16" y="544" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">13</text></g>
+<text x="1664.16" y="544" font-size="12.5">Results land in JSON and an MLflow suite run, so every</text>
+<text x="1664.16" y="559" font-size="12.5">change is compared with the last</text>
+</g>
+</g></svg>

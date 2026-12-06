@@ -1,0 +1,172 @@
+# 🛒 Kartify Support
+
+**A multi-agent customer-support assistant for an online retailer: it answers order, delivery, return, refund,
+warranty and payment questions, decides eligibility in code, checks every answer before it is sent, runs its
+models through an AI Gateway with guardrails, traces every turn in MLflow, and is tested by simulated customers.**
+
+Built as the case study of the GL-LLMOps course (Week 1, "Kartify order query assistant"). It follows the course's
+**8-stage Agentic AI lifecycle**: problem framing → what the agent can see and do → how it thinks and acts →
+evaluation → safety and guardrails → deployment → monitoring → continuous improvement.
+
+![Kartify architecture](docs/architecture/svg/01-kartify-system.svg)
+
+| | |
+| --- | --- |
+| 🧠 **Sub-agents on LangGraph** | Router → specialist tools (order facts, policy engine, policy retriever) → responder → critic ⇄ reviser → guard, plus action and escalation branches. Each has one job and a strict JSON schema |
+| ⚖️ **Returns and refunds, decided in code** | A deterministic policy engine covers returns, refunds, replacements, warranty, cancellations, lost parcels and failed payments. Every decision cites policy clauses (`RR-3`, `SD-4`, …) from an original policy library |
+| ✅ **Accuracy and groundedness** | Facts and date maths are computed in code; replies cite evidence IDs; a code verifier and a Chain-of-Verification critic check every draft; a bounded **Critique Loop** revises and keeps the best draft |
+| 🧑‍💼 **Human-in-the-loop** | The customer confirms before a request is created; refunds above $100 wait for a specialist on the Support desk; escalations come with an AI-written hand-over summary |
+| 🛰️ **MLflow AI Gateway** | One endpoint per role, **BEFORE/AFTER guardrails** (MLflow judges run by the gateway), a budget policy, and usage traces. The app never holds a provider key |
+| 📈 **MLflow tracing** | One trace per turn (node, LLM, tool and retriever spans), quality assessments on every trace, one run per session or test suite, and a Prompt Registry |
+| 🧪 **LangWatch Scenario tests** | 17 scenarios: a simulated customer talks to the agent, and an LLM judge plus code expectations grade it. Latest full suite: **17/17** |
+| 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
+| ☁️ **Render-ready** | Dockerfile + `render.yaml` Blueprint for a free web service. All pages run in about 175 MB of the 512 MB limit |
+
+## Quick start
+
+```bash
+git clone https://github.com/abhikanap/Kartify.git && cd Kartify
+scripts/run_all.sh
+```
+
+That one command takes about 3 minutes. It:
+
+1. creates `.venv` (Python 3.12) and installs the packages;
+2. chooses how to reach a model and starts the local stack;
+3. runs the offline tests and the retrieval eval;
+4. rebuilds the docs;
+5. checks the app in a real browser;
+6. starts the app and opens it in your browser.
+
+| URL | What |
+| --- | --- |
+| <http://localhost:8501> | the app |
+| <http://localhost:8501/view/> | the docs as pages: LangGraph workflow, architecture, presentation |
+| <http://127.0.0.1:5055> | MLflow: traces, runs, AI Gateway, guardrails, prompts |
+
+Run the scenario tests when you want them; they take about 6 minutes, with live progress:
+
+```bash
+scripts/run_scenarios.sh              # all 17   (--quick for 3, or name scenarios: lost-parcel kettle-opened-fee)
+scripts/run_all_with_scenarios.sh     # or everything + scenarios in one go
+scripts/run_all.sh --down             # stop the app and the local stack
+```
+
+`scripts/run_all.sh --help` lists the options: `--no-app`, `--docker` (smoke-test the Render image under 512 MB),
+`--open-all`, `--no-browser`, `--no-docs`, `--no-checks` and `--port`. Each step is timed and logged to `runs/run_all/`.
+
+### Prerequisites and model access
+
+- **Python 3.12.** [`uv`](https://docs.astral.sh/uv/) is used when installed, and downloads Python if needed.
+- **A model.** The script picks the route automatically:
+
+| Route | When | What runs |
+| --- | --- | --- |
+| **Codex CLI** (ChatGPT subscription, no API key) | `codex login` done with a ChatGPT account | MLflow server + a local bridge that exposes `codex exec` as an OpenAI-compatible provider + the AI Gateway with guardrails |
+| **OpenAI-compatible API** | `OPENAI_API_KEY` set (and optionally `OPENAI_BASE_URL`) | MLflow server + AI Gateway with the OpenAI provider |
+| **Offline** | neither | Tests, docs and the UI; chat and scenarios need a model, and the app says so |
+
+- **Optional:** Google Chrome, for the browser checks (Playwright drives your installed Chrome), and Docker, for `--docker`.
+
+## Deploy to Render (free web service)
+
+1. Fork or push this repository, then in Render choose **New → Blueprint** and select it. `render.yaml` creates
+   `kartify-support`, and optionally `kartify-mlflow`, a demo MLflow server.
+2. Enter `OPENAI_API_KEY` when Render asks for it. Add `OPENAI_BASE_URL` for an OpenAI-compatible proxy.
+3. Optional tracing: set `MLFLOW_TRACKING_URI` to the `kartify-mlflow` service's public URL. Free services cannot
+   receive private-network traffic, so the public URL is required. For gateway mode, run
+   `KARTIFY_GATEWAY_PROVIDER=openai python -m kartify.gateway <that URL>` once, then set `KARTIFY_LLM_MODE=gateway`.
+
+Free-plan facts that shape this setup:
+
+- 512 MB RAM and 0.1 CPU.
+- The service sleeps after 15 minutes idle and takes about 1 minute to wake.
+- There is no persistent disk, so the ops store and MLflow data reset on restart.
+
+The scenario *runner* (LangWatch + litellm, about 330 MB) is switched off on Render (`KARTIFY_SIMULATOR_RUNS=off`).
+The Simulator page then shows the suites published in `scenarios/published/`.
+
+Locally in containers: `OPENAI_API_KEY=... docker compose up --build` runs the app on :8501 and MLflow on :5050.
+
+## How a turn works
+
+```text
+input_guard ─► router ─► specialists ─► responder ─► critique ⇄ revise ─► guard ─► finalize
+  (code)        (LLM)    facts · policy     (LLM)     verifier + critic   best-of    reply + citations
+     │            │      engine · BM25                (code)   (LLM)      safety
+     │            ├─ "yes" to a pending question ─► action (creates the request, 0 model calls)
+     │            └─ angry / "a real person" ─► escalate (case writer + ticket)
+     └─ injection · another customer's order · thanks/bye ─► finalize (0 model calls)
+```
+
+The full, interactive walkthrough is [`docs/langgraph_workflow.html`](docs/langgraph_workflow.html). It is generated
+from the code and covers every node, edge, state key, prompt, schema and package, with real replays. Open it in the
+app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
+[architecture](docs/architecture/index.html) and the
+[presentation](docs/Kartify_Agentic_Lifecycle_Presentation.html), 30 slides organised by lifecycle stage.
+
+## Results
+
+| | |
+| --- | --- |
+| Scenario suites (17 scenarios) | 7/17 → 12/17 → 17/17 as defects were found and fixed (the history is in `scenarios/published/` and in the deck) |
+| Policy retriever, 14 labelled questions | MRR 0.673 (plain BM25) → 0.756 (synonyms) → 0.929 (synonyms from the eval's misses); hit@4 = 1.0 |
+| Offline tests | 26: policy engine outcomes, data boundaries, retrieval, guards, verifier, and the bounded Critique Loop with a fake model |
+
+## Project layout
+
+```text
+app.py                  entry point: st.App = the Streamlit UI + the /view/ docs route  (streamlit run app.py)
+kartify_ui.py           pages and navigation                ui/                 the Streamlit pages
+kartify/                the agent package:
+  config.py             settings (all env-overridable)      graph.py            LangGraph workflow, TurnTrace, Session
+  agents.py             the sub-agents                      prompts.py          prompts + strict JSON schemas (+ registry)
+  llm.py                model access: gateway | codex | openai, one call path, MLflow LLM spans
+  refund_engine.py      decisions in code, with clauses     policy_rag.py       clause-level BM25 retriever (v0/v1/v2) + eval
+  store.py              orders (read-only) + ops store      tracking.py         MLflow traces, runs, feedback
+  gateway.py            AI Gateway: endpoints, guardrail judges, budget          bridge.py  Codex → OpenAI-compatible
+  services.py           start/stop the local MLflow server + bridge              cli.py     headless use
+policies/               the policy library (original, CC BY 4.0)
+scenarios/              catalog.py (17 scenarios) · runner.py · results.py · published/ (suite results)
+tests/                  offline tests                       scripts/            run_all, run_scenarios, dev.sh, ui_check
+docs/                   generated: workflow page, architecture (+ SVG/draw.io), presentation; their builders
+deck/                   presentation source + builder + checker          tools/  vendored deck shell + motion layer
+data/kartify.db         the course's order dataset (100 orders, 20 customers)
+legacy/                 the earlier single-file version, kept for comparison
+Dockerfile · Dockerfile.mlflow · render.yaml · docker-compose.yml
+```
+
+## Configuration
+
+All settings are environment variables; see [`kartify/config.py`](kartify/config.py). The most useful ones:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `KARTIFY_LLM_MODE` | `auto` | `gateway` · `codex` · `openai` (auto picks the first available) |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `KARTIFY_OPENAI_MODEL` | -, OpenAI, `gpt-4o-mini` | OpenAI-compatible route (and the gateway's OpenAI provider) |
+| `MLFLOW_TRACKING_URI` | empty (tracing off) | MLflow server; `scripts/` set it to the local stack |
+| `KARTIFY_STORE_DATE` | `2025-07-25` | The simulated "today" (the dataset's dates have no year) |
+| `KARTIFY_MAX_REVISIONS`, `KARTIFY_QUALITY_THRESHOLD` | `2`, `0.8` | Critique Loop budget and pass threshold |
+| `KARTIFY_AUTO_APPROVE_LIMIT` | `100` | Refunds above this wait for a human |
+| `KARTIFY_SIMULATOR_RUNS` | `on` | `off` hides scenario runs in the app (Render) |
+| `KARTIFY_SCENARIO_TIMEOUT` | `420` | Hard deadline per scenario, in seconds |
+| `KARTIFY_MLFLOW_PORT`, `KARTIFY_BRIDGE_PORT` | `5055`, `8777` | Local stack ports |
+| `CODEX_MODEL_FALLBACKS` | `gpt-6-sol` | Models to try when the configured Codex model is refused for a ChatGPT sign-in |
+
+## Security notes
+
+- **No credentials in the repository.** API keys come from the environment (Render: `sync: false` secrets). The
+  Codex route uses the CLI's own sign-in, and API-key variables are removed from the Codex child process.
+- **Local stack secrets live only in `runs/lab/`** (git-ignored), as mode-600 random values: the bridge token, which
+  only the gateway holds and stores encrypted, and the passphrase that encrypts the gateway's secrets.
+- **The gateway and bridge listen on 127.0.0.1 only.** `/view/` serves only `.html`, `.svg` and `.drawio` files
+  from `docs/` and refuses path traversal.
+- **Never committed** (see `.gitignore`): `runs/` (MLflow database, logs, screenshots, local scenario runs), the ops
+  database, `.env` files and virtual environments.
+
+## Data and licences
+
+- `data/kartify.db` is the order dataset of the GL-LLMOps course's Kartify case study: synthetic orders for 20
+  customers.
+- `policies/*.md` are original documents written for this project about the fictional retailer Kartify, released
+  under **CC BY 4.0**. See [`policies/README.md`](policies/README.md).

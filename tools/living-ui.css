@@ -1,0 +1,54 @@
+/* living-ui.css — styles for living-ui.js. Colours come from the page: --lu-ink (lines), --lu-gold (cores),
+   --lu-a/--lu-b/--lu-c (gimbal rings). Motion stops under prefers-reduced-motion. */
+.lu-sigil { width: 1.5em; height: 1.5em; color: var(--lu-ink, currentColor); overflow: visible; }
+.lu-sigil * { vector-effect: non-scaling-stroke; transform-box: view-box; transform-origin: 24px 24px; }
+.lu-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lu-soft { opacity: .55; } .lu-key { stroke-width: 2.2; } .lu-dash { stroke-dasharray: 2 4; opacity: .5; }
+.lu-fill { fill: currentColor; fill-opacity: .12; }
+.lu-core { fill: var(--lu-gold, #f5c451); filter: drop-shadow(0 0 2px rgb(245 196 81 / 70%)); }
+.lu-dot { fill: currentColor; }
+.lu-star { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+.lu-moon { fill: var(--lu-gold, #f5c451); } .lu-shadow { fill: var(--lu-bg, #fff); transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+.lu-draw { stroke-dasharray: 60; } .lu-tail { stroke-dasharray: 18 6; }
+.lu-r1 { color: var(--lu-a, #8f7bff); } .lu-r2 { color: var(--lu-b, #2bb3c0); } .lu-r3 { color: var(--lu-c, #e0589c); }
+
+/* wake: hovering or focusing the link, button or card around a sigil starts its parts moving */
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-spin, .lu-live .lu-spin { animation: lu-turn 6s linear infinite; }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-spin-rev, .lu-live .lu-spin-rev { animation: lu-turn 9s linear infinite reverse; }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-ripple, .lu-live .lu-ripple { animation: lu-ripple 1.6s ease-out infinite; animation-delay: calc(var(--k) * .25s); }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-draw, .lu-live .lu-draw { animation: lu-dash 1.4s ease-in-out infinite alternate; }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-star, .lu-live .lu-star { animation: lu-twinkle 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * .16s); }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-shadow, .lu-live .lu-shadow { transform: translate(14px, -6px); }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-tail, .lu-live .lu-tail { animation: lu-flow 1.1s linear infinite; }
+:is(a, button, summary, .card, [data-sigil-wake]):is(:hover, :focus-visible) .lu-sigil .lu-core, .lu-live .lu-core { animation: lu-pulse 1.8s ease-in-out infinite; }
+/* the gimbal: three rings turning about vertical, horizontal and diagonal axes, precessing as a whole; always alive */
+.lu-gimbal .lu-r1 { animation: lu-gv 5.2s ease-in-out infinite; } .lu-gimbal .lu-r2 { animation: lu-gh 3.9s ease-in-out infinite; }
+.lu-gimbal .lu-r3 { animation: lu-gd 2.9s ease-in-out infinite; } .lu-gimbal .lu-precess { animation: lu-turn 24s linear infinite; }
+:is(a, .card, [data-sigil-wake]):hover .lu-gimbal .lu-ring { animation-duration: 1.4s; }
+
+/* entrances, growth, flows, halos */
+[data-stagger] > * { opacity: 0; transform: translateY(14px) scale(.98); filter: blur(4px); }
+[data-stagger].lu-in > * { opacity: 1; transform: none; filter: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2, .8, .2, 1), filter .55s ease; transition-delay: calc(var(--lu-i, 0) * 55ms); }
+[data-grow] { transform-box: fill-box; transform-origin: left bottom; }
+[data-grow="y"] { transform: scaleY(0); } [data-grow="x"], [data-grow=""] { transform: scaleX(0); }
+[data-grow].lu-in { transform: none; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+path[data-flow] { stroke-dasharray: 12 9; animation: lu-flow .8s linear infinite; }
+.lu-flowdot { filter: drop-shadow(0 0 5px currentColor); }
+[data-halo] { transform-box: fill-box; transform-origin: center; animation: lu-halo 1.8s ease-out infinite; }
+canvas[data-universe="hero"] { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+canvas[data-universe="ambient"] { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; opacity: .55; }
+
+@keyframes lu-turn { to { transform: rotate(360deg); } }
+@keyframes lu-gv { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes lu-gh { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-1); } }
+@keyframes lu-gd { 0%, 100% { transform: rotate(45deg) scaleX(1); } 50% { transform: rotate(45deg) scaleX(-1); } }
+@keyframes lu-ripple { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.18); } }
+@keyframes lu-dash { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@keyframes lu-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .6; } }
+@keyframes lu-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@keyframes lu-flow { to { stroke-dashoffset: -42; } }
+@keyframes lu-halo { from { transform: scale(.85); opacity: .8; } to { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lu-sigil *, path[data-flow], [data-halo] { animation: none !important; }
+  [data-stagger] > *, [data-grow] { opacity: 1 !important; transform: none !important; filter: none !important; }
+}

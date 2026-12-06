@@ -1,0 +1,9 @@
+# Runtime for the Streamlit app (Docker / Render). Versions are the ones tested end to end.
+streamlit==1.68.0
+langgraph==1.2.25
+langchain-core==1.9.1
+pandas==3.1.2
+# MLflow client only (tracing, runs, feedback). The server + AI Gateway run elsewhere (local stack or Dockerfile.mlflow).
+mlflow-skinny==3.18.0
+# Scenario simulator page (imported lazily, only when the page is opened)
+langwatch-scenario==1.7.1
