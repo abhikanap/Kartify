@@ -137,8 +137,79 @@ The **MLflow lab** page shows what MLflow does in this app, with something to tr
 | **Evaluation** | A golden dataset, two scorers in code and one LLM judge | `scripts/run_eval.sh --limit 4` |
 
 - If a registry prompt loses one of its `{{variables}}`, the agent uses the prompt in the code.
-- The tools at `/mcp` need a matching customer ID and order ID, and cannot create anything.
+- How to connect an agent to `/mcp` is in the next section.
 - MLflow marks the MCP and Skill registries as experimental.
+
+## Use Kartify's tools from your own agent (MCP)
+
+MCP is a standard way for an AI agent to find and call tools. The app serves an MCP server at `/mcp`, so Claude Code, Codex,
+VS Code or your own agent gets the same facts and decisions as the Kartify chat. No key or sign-in is needed.
+
+| Where the app runs | Address |
+| --- | --- |
+| Locally | `http://localhost:8501/mcp` |
+| Render | `https://<your-app>.onrender.com/mcp` |
+
+| Tool | Returns | Arguments |
+| --- | --- | --- |
+| `get_order_facts` | Status, dates and amounts of one order | `customer_id`, `order_id` |
+| `check_eligibility` | The decision on a return, refund, replacement, warranty, cancellation, delivery or payment question, with its clauses | `customer_id`, `order_id`, `request`; optional `reason`, `item_opened` |
+| `search_policy` | The policy clauses that best match a question | `query`; optional `k` (1-8) |
+
+### Connect a client
+
+Start the app first (`scripts/run_all.sh`, or `streamlit run app.py`). For Render, use the address from the table.
+
+```bash
+claude mcp add --transport http kartify http://localhost:8501/mcp      # Claude Code; check with: claude mcp list
+codex mcp add kartify --url http://localhost:8501/mcp                  # Codex CLI;   check with: codex mcp list
+```
+
+VS Code: create `.vscode/mcp.json`:
+
+```json
+{ "servers": { "kartify": { "type": "http", "url": "http://localhost:8501/mcp" } } }
+```
+
+Then ask your agent, for example: *"Use the kartify tools. Customer C1010, order O40327: the chair arrived with a broken wheel.
+Can they get a replacement? Cite the clause IDs."* It should answer yes and cite `RR-5`.
+
+Without an agent, use the **MCP** tab of the MLflow lab, or `curl`:
+
+```bash
+curl -s http://localhost:8501/mcp -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+  "params":{"name":"check_eligibility","arguments":{"customer_id":"C1010","order_id":"O40327","request":"replacement","reason":"defective"}}}'
+```
+
+### Three MCP pieces, three jobs
+
+| Piece | Job |
+| --- | --- |
+| **Kartify's MCP server** (`/mcp`) | Gives agents the order and policy tools |
+| **MLflow's MCP Registry** | The catalogue: lists the server, its version, tools and address. In MLflow, open **AI Registry**. It does not run the tools |
+| **MLflow's own MCP server** | Lets a coding agent search and read your traces. It can also change them, for example delete traces, so connect it only to an MLflow you own |
+
+Connect MLflow's own server to the local stack (needs [`uv`](https://docs.astral.sh/uv/)):
+
+```bash
+claude mcp add mlflow -e MLFLOW_TRACKING_URI=http://127.0.0.1:5055 -- uvx --from "mlflow[mcp]==3.18.0" mlflow mcp run
+```
+
+Two skills go with them: `kartify-support-tools` for the first server and `kartify-trace-review` for the last. With the local stack running:
+
+```bash
+MLFLOW_TRACKING_URI=http://127.0.0.1:5055 .venv/bin/mlflow skills pull skills:/kartify-support-tools@production --destination .claude/skills/kartify-support-tools
+```
+
+### Good to know
+
+- The tools only read. Creating a return still needs the chat, the customer's "yes" and, above $100, a human.
+- An order is returned only when the customer ID and order ID match. That is not a login: anyone who knows both can read the order.
+  It suits this synthetic dataset; add authentication before using real data.
+- Each call is a trace in MLflow (`mcp.check_eligibility`, ...) while tracing is on.
+- To add a tool, describe it in `TOOLS` and handle it in `call_tool`, both in `kartify/mcp_server.py`, and raise `VERSION` there. The
+  registry gets the new version the next time the stack starts.
+- "Connection refused" means the app is not running. `405` in a browser is normal: the address only answers MCP clients.
 
 ## How a turn works
 

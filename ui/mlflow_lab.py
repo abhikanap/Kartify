@@ -217,8 +217,10 @@ def _mcp(on: bool):
         except (OSError, ValueError) as exc:
             st.warning(f"/mcp did not answer ({type(exc).__name__}). It is served by `streamlit run app.py`, not by `kartify_ui.py`.")
     st.markdown("#### Connect your own agent")
-    st.code(f"claude mcp add --transport http kartify {url}", language="bash")
-    st.markdown("MLflow also has an MCP server of its own, so a coding agent can search and read your **traces**. With the local stack running:")
+    st.code(f"claude mcp add --transport http kartify {url}\ncodex mcp add kartify --url {url}", language="bash")
+    st.caption("Then ask it, for example: Use the kartify tools. Customer C1010, order O40327: the chair arrived with a broken wheel. "
+               "Can they get a replacement? Cite the clause IDs. The README has the full guide, with VS Code and curl.")
+    st.markdown("MLflow also has an MCP server of its own, so a coding agent can search and read your **traces**. It can also delete them, so connect it only to an MLflow you own:")
     st.code(f'claude mcp add mlflow -e MLFLOW_TRACKING_URI=http://127.0.0.1:{C.MLFLOW_PORT} -- uvx --from "mlflow[mcp]==3.18.0" mlflow mcp run', language="bash")
 
 
