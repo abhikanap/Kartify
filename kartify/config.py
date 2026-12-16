@@ -36,7 +36,7 @@ STORE_DATE = date.fromisoformat(_env("KARTIFY_STORE_DATE", f"{STORE_YEAR}-07-25"
 
 # ── Model access ──────────────────────────────────────────────────────────────────────────────────────────────
 LLM_MODE = _env("KARTIFY_LLM_MODE", "auto")                  # auto | gateway | codex | openai
-MLFLOW_TRACKING_URI = _env("MLFLOW_TRACKING_URI", "")         # empty = tracing off (e.g. Render without MLflow)
+MLFLOW_TRACKING_URI = _env("MLFLOW_TRACKING_URI", "")         # empty = tracing off; app.py fills it in when MLflow is embedded
 MLFLOW_PORT = int(_env("KARTIFY_MLFLOW_PORT", "5055"))
 BRIDGE_PORT = int(_env("KARTIFY_BRIDGE_PORT", "8777"))
 EXPERIMENT = _env("KARTIFY_EXPERIMENT", "kartify-support")

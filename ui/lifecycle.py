@@ -38,7 +38,7 @@ STAGES = [
      ["kartify/gateway.py", "kartify/agents.py (input_guard, guard)", "kartify/prompts.py (GUARDRAIL_*)"],
      ["injection-gateway", "failed-payment-charged", "angry-escalation", "high-value-approval"]),
     (6, "Deployment", "How do users reach it?",
-     "Streamlit app in Docker. Render free web service via render.yaml (OpenAI mode); locally the full stack with "
+     "Streamlit app in Docker with its own MLflow (read-only UI at /mlflow/). Render free web service via render.yaml (OpenAI mode); locally the full stack with "
      "MLflow + AI Gateway + Codex bridge; docker-compose for app + MLflow.",
      ["Same code, three model routes: gateway / codex / openai", "Health check /_stcore/health, non-root container"],
      ["Dockerfile", "render.yaml", "docker-compose.yml", "scripts/dev.sh"], []),

@@ -182,10 +182,13 @@ if [ $DOCKER = 1 ]; then
   docker_smoke() {
     docker build -q -t kartify-support:local . >/dev/null || return 1
     docker rm -f kartify-smoke >/dev/null 2>&1
-    docker run -d --name kartify-smoke -e PORT=10000 -e KARTIFY_SIMULATOR_RUNS=off -p 10099:10000 --memory 512m kartify-support:local >/dev/null || return 1
+    docker run -d --name kartify-smoke -e PORT=10000 -e RENDER=true -e KARTIFY_EMBED_MLFLOW_DELAY=1 -p 10099:10000 --memory 512m kartify-support:local >/dev/null || return 1
     for _ in $(seq 1 60); do curl -sf http://127.0.0.1:10099/_stcore/health >/dev/null && break; sleep 2; done
     curl -sf -o /dev/null http://127.0.0.1:10099/view/langgraph_workflow.html || { docker logs kartify-smoke | tail; docker rm -f kartify-smoke; return 1; }
-    echo "container healthy, /view/ ok, memory $(docker exec kartify-smoke sh -c 'grep -E "^anon " /sys/fs/cgroup/memory.stat' | awk '{printf "%d MB", $2/1048576}')"
+    for _ in $(seq 1 60); do curl -sf http://127.0.0.1:10099/mlflow/health >/dev/null && break; sleep 2; done
+    curl -sf "http://127.0.0.1:10099/mlflow/ajax-api/2.0/mlflow/experiments/get?experiment_id=0" >/dev/null || { echo "MLflow did not start"; docker exec kartify-smoke sh -c 'tail -20 /tmp/kartify-runs/embedded-mlflow/server.log'; docker rm -f kartify-smoke; return 1; }
+    [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' http://127.0.0.1:10099/mlflow/ajax-api/2.0/mlflow/experiments/create)" = 403 ] || { echo "/mlflow/ accepted a write"; docker rm -f kartify-smoke; return 1; }
+    echo "container healthy, /view/ ok, /mlflow/ ok (read-only), memory $(docker exec kartify-smoke sh -c 'grep -E "^anon " /sys/fs/cgroup/memory.stat' | awk '{printf "%d MB", $2/1048576}')"
     docker rm -f kartify-smoke >/dev/null
   }
   step "Docker image (Render) smoke test, 512 MB" docker_smoke

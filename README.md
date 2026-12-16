@@ -20,7 +20,7 @@ evaluation → safety and guardrails → deployment → monitoring → continuou
 | 📈 **MLflow tracing** | One trace per turn (node, LLM, tool and retriever spans), quality assessments on every trace, one run per session or test suite, and a Prompt Registry |
 | 🧪 **LangWatch Scenario tests** | 17 scenarios: a simulated customer talks to the agent, and an LLM judge plus code expectations grade it. Latest full suite: **17/17** |
 | 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
-| ☁️ **Render-ready** | Dockerfile + `render.yaml` Blueprint for a free web service. All pages run in about 175 MB of the 512 MB limit |
+| ☁️ **Render-ready** | Dockerfile + `render.yaml` Blueprint for one free web service, with MLflow built in at `/mlflow/`. App + MLflow use about 420 MB of the 512 MB limit |
 
 ## Quick start
 
@@ -70,21 +70,47 @@ scripts/run_all.sh --down             # stop the app and the local stack
 
 ## Deploy to Render (free web service)
 
-1. Fork or push this repository, then in Render choose **New → Blueprint** and select it. `render.yaml` creates
-   `kartify-support`, and optionally `kartify-mlflow`, a demo MLflow server.
+1. Fork or push this repository, then in Render choose **New → Blueprint** and select it. (**New → Web Service** with the
+   Docker runtime works too.)
 2. Enter `OPENAI_API_KEY` when Render asks for it. Add `OPENAI_BASE_URL` for an OpenAI-compatible proxy.
-3. Optional tracing: set `MLFLOW_TRACKING_URI` to the `kartify-mlflow` service's public URL. Free services cannot
-   receive private-network traffic, so the public URL is required. For gateway mode, run
-   `KARTIFY_GATEWAY_PROVIDER=openai python -m kartify.gateway <that URL>` once, then set `KARTIFY_LLM_MODE=gateway`.
+
+That is all. MLflow runs inside the same service, so there is no tracking URL to configure:
+
+| URL | What |
+| --- | --- |
+| `https://<your-app>.onrender.com/` | the app |
+| `https://<your-app>.onrender.com/mlflow/` | the MLflow UI: traces, runs and quality scores. Also linked in the sidebar and on the Observability page |
+| `https://<your-app>.onrender.com/view/` | the generated docs |
+
+**After a cold start, give MLflow two to three minutes.** The page comes first and MLflow starts after it, because a free
+instance has only 0.1 CPU. The sidebar says "MLflow is starting…" and changes to "tracing on" by itself. Chats work in
+the meantime; they are just not traced.
 
 Free-plan facts that shape this setup:
 
-- 512 MB RAM and 0.1 CPU.
+- 512 MB RAM and 0.1 CPU. App + MLflow use about 420 MB while chatting.
 - The service sleeps after 15 minutes idle and takes about 1 minute to wake.
-- There is no persistent disk, so the ops store and MLflow data reset on restart.
+- There is no persistent disk, so **traces, runs and the ops store reset** on every restart, deploy or sleep.
+- The scenario *runner* (LangWatch + litellm, about 330 MB) is off on Render. The Simulator page shows the suites
+  published in `scenarios/published/` instead.
 
-The scenario *runner* (LangWatch + litellm, about 330 MB) is switched off on Render (`KARTIFY_SIMULATOR_RUNS=off`).
-The Simulator page then shows the suites published in `scenarios/published/`.
+`/mlflow/` is public, like the app, and **read-only**: nobody can create, change or delete anything through it. It does
+show what visitors typed into the chat, so don't enter personal data in a public demo.
+
+### Keep traces, or use your own MLflow
+
+Set `MLFLOW_TRACKING_URI` in the Render dashboard to a server you run. It takes priority and the embedded one stays off.
+If that server is asleep or still starting, the app keeps trying and tracing switches on when it answers. MLflow has no
+login by default, so protect a public server, above all before configuring its AI Gateway with your model key.
+
+### MLflow does not show up?
+
+| The sidebar says | Meaning | What to do |
+| --- | --- | --- |
+| tracing on | Working | Open **MLflow UI** |
+| MLflow is starting… | Normal for a few minutes after a start | Wait; it changes by itself |
+| tracing off | The deployed version is older than this feature, or `KARTIFY_EMBED_MLFLOW` is `off` | Pull the latest `main` and redeploy; remove the variable |
+| MLflow stopped | It crashed several times | Open **Observability** for the reason; redeploy |
 
 Locally in containers: `OPENAI_API_KEY=... docker compose up --build` runs the app on :8501 and MLflow on :5050.
 
@@ -111,7 +137,7 @@ app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
 | --- | --- |
 | Scenario suites (17 scenarios) | 7/17 → 12/17 → 17/17 as defects were found and fixed (the history is in `scenarios/published/` and in the deck) |
 | Policy retriever, 14 labelled questions | MRR 0.673 (plain BM25) → 0.756 (synonyms) → 0.929 (synonyms from the eval's misses); hit@4 = 1.0 |
-| Offline tests | 26: policy engine outcomes, data boundaries, retrieval, guards, verifier, and the bounded Critique Loop with a fake model |
+| Offline tests | 54: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, and the embedded MLflow (read-only route, reconnecting, a lost server) |
 
 ## Project layout
 
@@ -126,6 +152,7 @@ kartify/                the agent package:
   store.py              orders (read-only) + ops store      tracking.py         MLflow traces, runs, feedback
   gateway.py            AI Gateway: endpoints, guardrail judges, budget          bridge.py  Codex → OpenAI-compatible
   services.py           start/stop the local MLflow server + bridge              cli.py     headless use
+  embedded_mlflow.py    MLflow inside the app's container + the read-only /mlflow/ route (Docker, Render)
 policies/               the policy library (original, CC BY 4.0)
 scenarios/              catalog.py (17 scenarios) · runner.py · results.py · published/ (suite results)
 tests/                  offline tests                       scripts/            run_all, run_scenarios, dev.sh, ui_check
@@ -144,11 +171,12 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
 | --- | --- | --- |
 | `KARTIFY_LLM_MODE` | `auto` | `gateway` · `codex` · `openai` (auto picks the first available) |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `KARTIFY_OPENAI_MODEL` | -, OpenAI, `gpt-4o-mini` | OpenAI-compatible route (and the gateway's OpenAI provider) |
-| `MLFLOW_TRACKING_URI` | empty (tracing off) | MLflow server; `scripts/` set it to the local stack |
+| `MLFLOW_TRACKING_URI` | empty | Your MLflow server; `scripts/` set it to the local stack. Takes priority over the embedded one |
+| `KARTIFY_EMBED_MLFLOW` | `off` (`on` in the Docker image) | Run MLflow inside the app's container, read-only UI at `/mlflow/` |
 | `KARTIFY_STORE_DATE` | `2025-07-25` | The simulated "today" (the dataset's dates have no year) |
 | `KARTIFY_MAX_REVISIONS`, `KARTIFY_QUALITY_THRESHOLD` | `2`, `0.8` | Critique Loop budget and pass threshold |
 | `KARTIFY_AUTO_APPROVE_LIMIT` | `100` | Refunds above this wait for a human |
-| `KARTIFY_SIMULATOR_RUNS` | `on` | `off` hides scenario runs in the app (Render) |
+| `KARTIFY_SIMULATOR_RUNS` | `on` (`off` on Render) | `off` hides scenario runs in the app (Render) |
 | `KARTIFY_SCENARIO_TIMEOUT` | `420` | Hard deadline per scenario, in seconds |
 | `KARTIFY_MLFLOW_PORT`, `KARTIFY_BRIDGE_PORT` | `5055`, `8777` | Local stack ports |
 | `CODEX_MODEL_FALLBACKS` | `gpt-6-sol` | Models to try when the configured Codex model is refused for a ChatGPT sign-in |
@@ -161,6 +189,8 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
   only the gateway holds and stores encrypted, and the passphrase that encrypts the gateway's secrets.
 - **The gateway and bridge listen on 127.0.0.1 only.** `/view/` serves only `.html`, `.svg` and `.drawio` files
   from `docs/` and refuses path traversal.
+- **The public `/mlflow/` page can only read.** Writes, the AI Gateway and MLflow's assistant are refused, and the embedded
+  server never receives your API keys.
 - **Never committed** (see `.gitignore`): `runs/` (MLflow database, logs, screenshots, local scenario runs), the ops
   database, `.env` files and virtual environments.
 

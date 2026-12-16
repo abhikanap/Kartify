@@ -18,6 +18,8 @@ st.set_page_config(page_title="Kartify Support", page_icon="🛒", layout="wide"
 
 from ui import chat, desk, docs, lifecycle, observability, policies, simulator  # noqa: E402
 
+from kartify import embedded_mlflow, tracking  # noqa: E402
+
 nav = st.navigation({
     "Customer": [st.Page(chat.page, title="Customer chat", icon="💬", url_path="chat", default=True)],
     "Quality": [st.Page(simulator.page, title="Scenario simulator", icon="🧪", url_path="simulator"),
@@ -27,4 +29,7 @@ nav = st.navigation({
     "Learn": [st.Page(lifecycle.page, title="Agentic lifecycle", icon="🗺️", url_path="lifecycle"),
               st.Page(docs.page, title="Docs", icon="📖", url_path="docs")],
 })
+tracking.BACKGROUND = True              # a page never waits for MLflow to start or wake up
 nav.run()
+embedded_mlflow.page_shown()             # in the container: MLflow starts after the first page, not next to it
+tracking.connect_in_background()
