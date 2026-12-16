@@ -7,7 +7,6 @@ and errors, and is recorded as an MLflow LLM span (with a traceparent header, so
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 import urllib.error
@@ -102,7 +101,7 @@ def mode() -> str:
                     m = "gateway"
                 elif codex_cli.available():
                     m = "codex"
-                elif os.getenv("OPENAI_API_KEY"):
+                elif C.openai_key():
                     m = "openai"
                 else:
                     m = "none"
@@ -126,6 +125,23 @@ def describe() -> dict:
     elif m == "openai":
         info.update(target=C.OPENAI_BASE_URL, model=C.OPENAI_MODEL)
     return info
+
+
+def check_openai() -> str:
+    """Does the API accept our key? ok | no_key | rejected | unreachable | unknown. Lists the models, so it costs nothing."""
+    key = C.openai_key()
+    if not key:
+        return "no_key"
+    req = urllib.request.Request(C.OPENAI_BASE_URL + "/models", headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=5):
+            return "ok"
+    except urllib.error.HTTPError as e:
+        # 403 can mean a restricted key that may still chat, and some proxies have no /models: not proof of a bad key.
+        return "rejected" if e.code == 401 else "unknown"
+    except Exception as e:                                   # never log the exception text: it can quote the header
+        log.warning("OpenAI check failed: %s", type(e).__name__)
+        return "unreachable"
 
 
 def local_guard_on() -> bool:
@@ -216,7 +232,7 @@ class LLM:
                        **tracking.traceparent_headers()}
             model = call.endpoint
         elif call.mode == "openai":
-            key = os.getenv("OPENAI_API_KEY")
+            key = C.openai_key()
             if not key:
                 raise LLMError("OPENAI_API_KEY is not set")
             url = C.OPENAI_BASE_URL.rstrip("/") + "/chat/completions"

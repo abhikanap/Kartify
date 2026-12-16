@@ -5,7 +5,7 @@ Three ways to reach a model (KARTIFY_LLM_MODE):
     gateway  the MLflow AI Gateway (endpoints, guardrails, budget, usage traces). Locally the gateway's
              provider is the Codex bridge (your ChatGPT subscription); on Render it is OpenAI.
     codex    the local Codex CLI directly, with no MLflow server needed.
-    openai   any OpenAI-compatible API directly (OPENAI_API_KEY + optional OPENAI_BASE_URL). Used on Render.
+    openai   any OpenAI-compatible API directly (OPENAI_API_KEY + optional OPENAI_API_BASE). Used on Render.
 
 `auto` (the default) picks gateway when the MLflow server answers, codex when the CLI is installed, otherwise openai.
 """
@@ -53,7 +53,23 @@ ENDPOINTS = {
 }
 
 OPENAI_MODEL = _env("KARTIFY_OPENAI_MODEL", "gpt-4o-mini")       # openai mode and the gateway's OpenAI provider
-OPENAI_BASE_URL = _env("OPENAI_BASE_URL", _env("OPENAI_API_BASE", "https://api.openai.com/v1"))
+
+
+def openai_key() -> str:
+    """OPENAI_API_KEY without the spaces, quotes or line break that often come along when it is pasted into a dashboard."""
+    return os.getenv("OPENAI_API_KEY", "").strip().strip("\"'").strip()
+
+
+def openai_base() -> str:
+    """OPENAI_API_BASE, or OPENAI_BASE_URL (the OpenAI SDK's name for the same thing), or OpenAI itself."""
+    for name in ("OPENAI_API_BASE", "OPENAI_BASE_URL"):
+        url = os.getenv(name, "").strip().strip("\"'").strip().rstrip("/")
+        if url:
+            return url + "/v1" if url == "https://api.openai.com" else url
+    return "https://api.openai.com/v1"
+
+
+OPENAI_BASE_URL = openai_base()
 
 CODEX_PROFILE = _env("KARTIFY_CODEX_PROFILE", "notebook")
 CODEX_TIMEOUT_S = int(_env("KARTIFY_CODEX_TIMEOUT", "150"))

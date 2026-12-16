@@ -1,6 +1,6 @@
 # Kartify Support - Streamlit app image (Render free web service, or any container host).
 # Model access at runtime (never baked in):
-#   OPENAI_API_KEY (+ optional OPENAI_BASE_URL, KARTIFY_OPENAI_MODEL)  -> KARTIFY_LLM_MODE=openai
+#   OPENAI_API_KEY (+ optional OPENAI_API_BASE, KARTIFY_OPENAI_MODEL)  -> KARTIFY_LLM_MODE=openai
 # MLflow: by default a small server runs next to the app, with its UI read-only at /mlflow/ (KARTIFY_EMBED_MLFLOW=on below).
 #   Set MLFLOW_TRACKING_URI to use your own server instead.
 #   MLFLOW_TRACKING_URI pointing at an MLflow server with the Kartify gateway  -> KARTIFY_LLM_MODE=gateway

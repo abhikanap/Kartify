@@ -76,6 +76,20 @@ def mode_info() -> dict:
     return llm.describe()
 
 
+@st.cache_data(ttl=120, show_spinner=False)
+def openai_check() -> str:
+    return llm.check_openai()
+
+
+OPENAI_STATES = {
+    "ok": "✅ Connected: the API accepted the key",
+    "no_key": "⛔ OPENAI_API_KEY is not set, so chat cannot answer",
+    "rejected": "⛔ The API rejected OPENAI_API_KEY (401). Check the key, and that OPENAI_API_BASE is the endpoint it belongs to",
+    "unreachable": "⚠️ Cannot reach the API. Check OPENAI_API_BASE (it usually ends in /v1)",
+    "unknown": "ℹ️ The API answered, but the key could not be checked. Send a message to test it",
+}
+
+
 def mlflow_status():
     """MLflow line of the sidebar. While the server starts or wakes up it checks again by itself."""
     if tracking.status()["state"] != "connecting":
@@ -114,6 +128,8 @@ def sidebar_status():
             st.caption("ChatGPT subscription via `codex exec` · local LLM guard")
         elif m == "openai":
             st.caption(f"{C.OPENAI_MODEL} · local LLM guard")
+            state = openai_check()
+            (st.error if state in ("no_key", "rejected") else st.caption)(OPENAI_STATES[state])
         else:
             st.caption("Set OPENAI_API_KEY, install the Codex CLI, or run `scripts/dev.sh`.")
         mlflow_status()
