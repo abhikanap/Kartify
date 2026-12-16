@@ -28,7 +28,7 @@ def model_config() -> dict:
         services.start_bridge()
         return {"model": "openai/codex", "api_base": f"http://127.0.0.1:{C.BRIDGE_PORT}/v1", "api_key": services.bridge_token(),
                 "via": "Codex bridge"}
-    return {"model": f"openai/{C.OPENAI_MODEL}", "api_base": C.OPENAI_BASE_URL, "api_key": os.getenv("OPENAI_API_KEY", ""),
+    return {"model": f"openai/{C.OPENAI_MODEL}", "api_base": C.OPENAI_BASE_URL, "api_key": C.openai_key(),
             "via": f"OpenAI · {C.OPENAI_MODEL}"}
 
 

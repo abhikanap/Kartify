@@ -188,7 +188,9 @@ def setup(uri: str, provider: str = "codex", with_guardrails: bool = True, budge
             model_name = "gpt-5"
         mid = gw.model("codex-subscription", sid, model_name)
     else:
-        key = os.environ["OPENAI_API_KEY"]
+        key = C.openai_key()
+        if not key:
+            raise RuntimeError("OPENAI_API_KEY is not set")
         sid = gw.secret("kartify-openai", key, C.OPENAI_BASE_URL)
         mid = gw.model("openai-" + C.OPENAI_MODEL, sid, C.OPENAI_MODEL)
     eps = {role: gw.endpoint(name, mid, gexp) for role, name in C.ENDPOINTS.items()}

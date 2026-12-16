@@ -20,7 +20,8 @@ services:
     environment:
       KARTIFY_LLM_MODE: ${KARTIFY_LLM_MODE:-openai}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_API_BASE: ${OPENAI_API_BASE:-}        # optional; empty = api.openai.com
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}        # the same setting under the OpenAI SDK's name
       MLFLOW_TRACKING_URI: http://mlflow:5000
       KARTIFY_MLFLOW_PUBLIC_URL: http://localhost:5050
     depends_on:

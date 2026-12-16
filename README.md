@@ -63,7 +63,7 @@ scripts/run_all.sh --down             # stop the app and the local stack
 | Route | When | What runs |
 | --- | --- | --- |
 | **Codex CLI** (ChatGPT subscription, no API key) | `codex login` done with a ChatGPT account | MLflow server + a local bridge that exposes `codex exec` as an OpenAI-compatible provider + the AI Gateway with guardrails |
-| **OpenAI-compatible API** | `OPENAI_API_KEY` set (and optionally `OPENAI_BASE_URL`) | MLflow server + AI Gateway with the OpenAI provider |
+| **OpenAI-compatible API** | `OPENAI_API_KEY` set (and optionally `OPENAI_API_BASE`) | MLflow server + AI Gateway with the OpenAI provider |
 | **Offline** | neither | Tests, docs and the UI; chat and scenarios need a model, and the app says so |
 
 - **Optional:** Google Chrome, for the browser checks (Playwright drives your installed Chrome), and Docker, for `--docker`.
@@ -72,7 +72,9 @@ scripts/run_all.sh --down             # stop the app and the local stack
 
 1. Fork or push this repository, then in Render choose **New → Blueprint** and select it. (**New → Web Service** with the
    Docker runtime works too.)
-2. Enter `OPENAI_API_KEY` when Render asks for it. Add `OPENAI_BASE_URL` for an OpenAI-compatible proxy.
+2. Enter `OPENAI_API_KEY` when Render asks for it. Add `OPENAI_API_BASE` (for example
+   `https://api.openai.com/v1`) if your key belongs to an OpenAI-compatible proxy; leave it empty for OpenAI itself.
+   The sidebar then says "Connected", or tells you what is wrong with the key or the address.
 
 That is all. MLflow runs inside the same service, so there is no tracking URL to configure:
 
@@ -137,7 +139,7 @@ app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
 | --- | --- |
 | Scenario suites (17 scenarios) | 7/17 → 12/17 → 17/17 as defects were found and fixed (the history is in `scenarios/published/` and in the deck) |
 | Policy retriever, 14 labelled questions | MRR 0.673 (plain BM25) → 0.756 (synonyms) → 0.929 (synonyms from the eval's misses); hit@4 = 1.0 |
-| Offline tests | 54: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, and the embedded MLflow (read-only route, reconnecting, a lost server) |
+| Offline tests | 65: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, and the embedded MLflow (read-only route, reconnecting, a lost server), and the OpenAI key and address settings |
 
 ## Project layout
 
@@ -170,7 +172,7 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `KARTIFY_LLM_MODE` | `auto` | `gateway` · `codex` · `openai` (auto picks the first available) |
-| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `KARTIFY_OPENAI_MODEL` | -, OpenAI, `gpt-4o-mini` | OpenAI-compatible route (and the gateway's OpenAI provider) |
+| `OPENAI_API_KEY`, `OPENAI_API_BASE`, `KARTIFY_OPENAI_MODEL` | -, OpenAI, `gpt-4o-mini` | OpenAI-compatible route (and the gateway's OpenAI provider). `OPENAI_BASE_URL` also works; `OPENAI_API_BASE` wins if both are set |
 | `MLFLOW_TRACKING_URI` | empty | Your MLflow server; `scripts/` set it to the local stack. Takes priority over the embedded one |
 | `KARTIFY_EMBED_MLFLOW` | `off` (`on` in the Docker image) | Run MLflow inside the app's container, read-only UI at `/mlflow/` |
 | `KARTIFY_STORE_DATE` | `2025-07-25` | The simulated "today" (the dataset's dates have no year) |
