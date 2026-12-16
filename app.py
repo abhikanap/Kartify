@@ -34,7 +34,7 @@ DOCS = (ROOT / "docs").resolve()
 ALLOWED = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".drawio": "application/xml"}
 PAGES = [("langgraph_workflow.html", "🔀 LangGraph workflow", "Every node, edge, state key, prompt, schema and package, with real replays"),
          ("architecture/index.html", "🏗️ Architecture", "Four live diagrams; play a flow, build the system up stage by stage"),
-         ("Kartify_Agentic_Lifecycle_Presentation.html", "🎞️ Presentation", "30 slides through the 8 lifecycle stages")]
+         ("Kartify_Agentic_Lifecycle_Presentation.html", "🎞️ Presentation", "31 slides through the 8 lifecycle stages")]
 
 embedded_mlflow.start()      # no-op unless KARTIFY_EMBED_MLFLOW=on (Docker/Render) and no external MLFLOW_TRACKING_URI
 os.environ["KARTIFY_DOCS_ROUTE"] = "/view"          # tells the UI that "open in a new tab" links will work
@@ -60,7 +60,14 @@ async def view(request: Request):
     return FileResponse(target, media_type=ALLOWED[target.suffix], headers={"Cache-Control": "no-cache"})
 
 
+async def mcp_endpoint(request: Request):
+    from kartify import mcp_server                                      # after start(): it reads kartify.config
+    return await mcp_server.endpoint(request)
+
+
 app = st.App(str(ROOT / "kartify_ui.py"), routes=[
     Route("/view", view), Route("/view/{path:path}", view),
+    # Kartify's read-only tools for MCP clients (kartify/mcp_server.py)
+    Route("/mcp", mcp_endpoint, methods=["GET", "POST", "DELETE"]),
     # MLflow UI of the embedded server, read-only (kartify/embedded_mlflow.py)
     Route("/mlflow", embedded_mlflow.proxy), Route("/mlflow/{path:path}", embedded_mlflow.proxy, methods=["GET", "POST"])])

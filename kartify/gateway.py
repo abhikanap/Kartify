@@ -21,6 +21,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import uuid
 
 from kartify import config as C, prompts as P
 
@@ -157,6 +158,37 @@ class Gateway:
         return rows
 
 
+def try_endpoint(endpoint: str, system: str, user: str) -> dict:
+    """One raw call, for the MLflow lab page: exactly what was sent, what came back and who blocked it. No key is sent."""
+    caller = f"kartify-lab:{uuid.uuid4().hex[:12]}"
+    url = C.MLFLOW_TRACKING_URI.rstrip("/") + "/gateway/mlflow/v1/chat/completions"
+    headers = {"Content-Type": "application/json", "X-MLflow-Gateway-Caller": caller}
+    body = {"model": endpoint, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}], "max_tokens": 300}
+    out = {"caller": caller, "request": {"POST": url, "headers": headers, "body": body}, "blocked_by": "", "reply": "", "error": ""}
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read())
+        out.update(status=200, reply=data["choices"][0]["message"].get("content") or "", usage=data.get("usage") or {})
+    except urllib.error.HTTPError as e:
+        text = e.read().decode(errors="replace")
+        try:
+            text = str(json.loads(text).get("detail", text))
+        except ValueError:
+            pass
+        out["status"] = e.code
+        if "Guardrail" in text and "blocked" in text:
+            name, _, why = text.partition("blocked:")
+            out.update(blocked_by=name.split("Guardrail")[-1].strip(" '\":"), reply=why.strip(" \"}")[:500])
+        else:
+            out["error"] = text[:400]
+    except OSError as e:
+        out.update(status=0, error=f"gateway not answering: {e}")
+    out["seconds"] = round(time.time() - t0, 1)
+    return out
+
+
 def _register_judge(name: str, instructions: str, experiment_id: str) -> tuple[str, int]:
     """An MLflow judge (make_judge) the gateway can run as a guardrail. Returns (scorer_id, version)."""
     import mlflow
@@ -175,14 +207,17 @@ def _register_judge(name: str, instructions: str, experiment_id: str) -> tuple[s
     return s.scorer_id, s.scorer_version
 
 
-def setup(uri: str, provider: str = "codex", with_guardrails: bool = True, budget_usd: float = 20.0) -> list[dict]:
+def setup(uri: str, provider: str = "codex", with_guardrails: bool = True, budget_usd: float = 20.0,
+          quiet: bool = False) -> list[dict]:
     """Create or reuse every gateway object. provider: codex (local bridge) | openai (Render / API key)."""
     import mlflow
     os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
     mlflow.set_tracking_uri(uri)
     gw = Gateway(uri)
-    gexp = mlflow.set_experiment(C.GATEWAY_EXPERIMENT).experiment_id
-    mlflow.set_experiment(C.EXPERIMENT)
+    # by id, without touching the active experiment: in the app, chats may be traced while this runs
+    client = mlflow.MlflowClient()
+    exp = client.get_experiment_by_name(C.GATEWAY_EXPERIMENT)
+    gexp = exp.experiment_id if exp else client.create_experiment(C.GATEWAY_EXPERIMENT)
     if provider == "codex":
         from kartify import codex_cli
         from kartify.services import bridge_token
@@ -208,11 +243,16 @@ def setup(uri: str, provider: str = "codex", with_guardrails: bool = True, budge
         gw.attach(eps["responder"]["endpoint_id"], g_out["guardrail_id"])
     try:
         versions = P.register_all()
-        print("prompts registered:", versions)
+        if not quiet:
+            print("prompts registered:", versions)
     except Exception as exc:
         print("prompt registry skipped:", exc)
+    from kartify import registry
+    published = registry.publish_all()
+    if not quiet:
+        print("MCP server and skills:", published)
     rows = gw.objects()
-    for r in rows:
+    for r in [] if quiet else rows:
         print(f"  {r['object']:<10} {r['name']:<28} {r['detail']}")
     return rows
 

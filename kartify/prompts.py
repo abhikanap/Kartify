@@ -6,6 +6,8 @@ CLI as --output-schema, and OpenAI as structured outputs, so all three return JS
 """
 from __future__ import annotations
 
+from string import Formatter
+
 PROMPT_VERSION = "2.2"
 
 
@@ -206,33 +208,61 @@ REGISTRY = {
 }
 
 
+ALIAS = "production"
+_WARNED: set = set()
+
+
+def _to_registry(text: str) -> str:
+    return text.replace("{", "{{").replace("}", "}}")             # MLflow writes variables as {{name}}
+
+
+def _fields(text: str) -> set:
+    return {f for _, f, _, _ in Formatter().parse(text) if f}
+
+
+def get(name: str) -> str:
+    """The prompt the agent uses now: the registry's `production` version, so moving that alias in MLflow changes the next
+    answer without a deploy. The text in this file is used when MLflow is off, or when the registry version has lost or
+    gained a {variable}. Inside a turn, MLflow links the version it loaded to that turn's trace."""
+    from kartify import config as C, tracking
+    code = REGISTRY[name]
+    if not (C.PROMPTS_FROM_REGISTRY and tracking.enabled()):
+        return code
+    try:
+        import mlflow
+        text = mlflow.genai.load_prompt(f"prompts:/{name}@{ALIAS}", link_to_model=False, cache_ttl_seconds=30).template
+        text = text.replace("{{", "{").replace("}}", "}")
+        if _fields(text) != _fields(code):
+            raise ValueError("its variables differ from the code's")
+        _WARNED.discard(name)
+        return text
+    except Exception as exc:
+        if name not in _WARNED:
+            _WARNED.add(name)
+            from kartify.logging_setup import get_logger
+            get_logger("kartify.prompts").warning("%s: using the prompt in the code: %s", name, str(exc)[:200])
+        return code
+
+
 def register_all() -> dict:
-    """Register (or re-use) every prompt in the MLflow Prompt Registry. Returns {name: version}."""
+    """Put the code's prompts in the MLflow Prompt Registry. Returns {name: version}. A text that is already there, in any
+    version, is not registered again and the alias stays where it is, so a prompt edited in MLflow survives a restart."""
     import mlflow
-    from mlflow import MlflowClient
     out = {}
     for name, template in REGISTRY.items():
-        tmpl = template.replace("{", "{{").replace("}", "}}")       # MLflow uses {{var}}
-        try:
-            latest = mlflow.genai.load_prompt(f"prompts:/{name}@latest") if _exists(name) else None
-        except Exception:
-            latest = None
-        if latest is not None and latest.template == tmpl:
-            out[name] = latest.version
-            continue
-        pv = mlflow.genai.register_prompt(name=name, template=tmpl, commit_message=f"Kartify prompts v{PROMPT_VERSION}",
-                                          tags={"app": "kartify", "prompt_version": PROMPT_VERSION})
-        out[name] = pv.version
-        try:
-            MlflowClient().set_prompt_alias(name, "production", pv.version)
-        except Exception:
-            pass
+        tmpl = _to_registry(template)
+        latest = mlflow.genai.load_prompt(name, allow_missing=True, link_to_model=False, cache_ttl_seconds=0)
+        found = None
+        for v in range(int(latest.version), 0, -1) if latest else []:
+            p = mlflow.genai.load_prompt(name, version=v, allow_missing=True, link_to_model=False)
+            if p and p.template == tmpl:
+                found = v
+                break
+        if found is None:
+            found = mlflow.genai.register_prompt(name=name, template=tmpl, commit_message=f"Kartify prompts v{PROMPT_VERSION}",
+                                                 tags={"app": "kartify", "prompt_version": PROMPT_VERSION}).version
+            mlflow.genai.set_prompt_alias(name, ALIAS, found)
+        elif not mlflow.genai.load_prompt(f"prompts:/{name}@{ALIAS}", allow_missing=True, link_to_model=False, cache_ttl_seconds=0):
+            mlflow.genai.set_prompt_alias(name, ALIAS, found)
+        out[name] = int(found)
     return out
-
-
-def _exists(name: str) -> bool:
-    import mlflow
-    try:
-        return bool(mlflow.genai.search_prompts(filter_string=f"name = '{name}'"))
-    except Exception:
-        return False

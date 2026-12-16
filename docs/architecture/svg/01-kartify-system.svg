@@ -46,7 +46,7 @@
 <text x="108" y="103" font-size="13.5" opacity="0">3 · The router&#x27;s plan calls specialist tools: facts, policy decision, policy clauses<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="4.80s" repeatCount="indefinite"/></text>
 <text x="108" y="103" font-size="13.5" opacity="0">4 · Order lookup is scoped to the signed-in customer in the SQL itself<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="7.20s" repeatCount="indefinite"/></text>
 <text x="108" y="103" font-size="13.5" opacity="0">5 · Router, responder, critic and reviser call named gateway endpoints (OpenAI format)<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="9.60s" repeatCount="indefinite"/></text>
-<text x="108" y="103" font-size="13.5" opacity="0">6 · Locally the gateway&#x27;s provider is the Codex bridge (your ChatGPT subscription)<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="12.00s" repeatCount="indefinite"/></text>
+<text x="108" y="103" font-size="13.5" opacity="0">6 · Locally the gateway&#x27;s provider can be the Codex bridge (your ChatGPT subscription)<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="12.00s" repeatCount="indefinite"/></text>
 <text x="108" y="103" font-size="13.5" opacity="0">7 · On Render the same endpoints point at OpenAI - the app code does not change<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="14.40s" repeatCount="indefinite"/></text>
 <text x="108" y="103" font-size="13.5" opacity="0">8 · After the customer says yes, the action tool writes the return request or case<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="16.80s" repeatCount="indefinite"/></text>
 <text x="108" y="103" font-size="13.5" opacity="0">9 · Every turn is an MLflow trace (node, LLM, tool, retriever spans) with quality assessments<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0031;0.0738;0.0769;1" dur="31.20s" begin="19.20s" repeatCount="indefinite"/></text>
@@ -139,7 +139,7 @@
 <text x="218.8" y="258.8" font-size="13" font-weight="700" style="fill:#FFFFFF">Streamlit pages</text>
 <text x="218.8" y="285.8" font-size="12.3">chat · simulator · desk</text>
 <text x="218.8" y="301.8" font-size="12.3">policies · observability</text>
-<text x="218.8" y="317.8" font-size="12.3">lifecycle</text>
+<text x="218.8" y="317.8" font-size="12.3">MLflow lab · lifecycle</text>
 </g>
 <g class="nd built" data-id="graph" data-stage="2">
 <rect class="halo" x="488.4" y="225.8" width="288.0" height="118.0" rx="12"/>
@@ -269,8 +269,8 @@
 <text x="1664.16" y="247" font-size="12.5">endpoints (OpenAI format)</text>
 </g>
 <g class="lg l6 built" data-n="6"><g class="lb"><circle cx="1645.16" cy="267" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0746;0.0769;1" dur="31.20s" begin="12.00s" repeatCount="indefinite"/></circle><text x="1645.16" y="271" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">6</text></g>
-<text x="1664.16" y="271" font-size="12.5">Locally the gateway&#x27;s provider is the Codex bridge (your</text>
-<text x="1664.16" y="286" font-size="12.5">ChatGPT subscription)</text>
+<text x="1664.16" y="271" font-size="12.5">Locally the gateway&#x27;s provider can be the Codex bridge</text>
+<text x="1664.16" y="286" font-size="12.5">(your ChatGPT subscription)</text>
 </g>
 <g class="lg l7 built" data-n="7"><g class="lb"><circle cx="1645.16" cy="306" r="11" fill="#232F3E"><animate attributeName="fill" values="#FF9900;#FF9900;#232F3E;#232F3E" keyTimes="0;0.0746;0.0769;1" dur="31.20s" begin="14.40s" repeatCount="indefinite"/></circle><text x="1645.16" y="310" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">7</text></g>
 <text x="1664.16" y="310" font-size="12.5">On Render the same endpoints point at OpenAI - the app</text>

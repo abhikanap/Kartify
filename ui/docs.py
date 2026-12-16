@@ -30,7 +30,7 @@ HTML_DOCS = {
                      "desc": "Four live diagrams with numbered flows; play a flow, build the system up stage by stage.",
                      "build": "python <skill>/scripts/build_arch.py docs/arch_specs.py --out docs/architecture"},
     "deck": {"title": "Presentation", "icon": "🎞️", "path": DOCS_DIR / "Kartify_Agentic_Lifecycle_Presentation.html", "height": 780,
-             "desc": "30 slides through the 8 lifecycle stages with the real run numbers. Click inside, then use ← → keys.",
+             "desc": "31 slides through the 8 lifecycle stages with the real run numbers. Click inside, then use ← → keys.",
              "build": ".venv/bin/python deck/build_deck.py"},
 }
 # Set by app.py (streamlit run app.py): the docs are then also real pages at /view/<file>.

@@ -4,7 +4,7 @@ Started through app.py (`streamlit run app.py`), which adds the /view/ docs rout
 Running this file directly (`streamlit run kartify_ui.py`) also works, just without /view/.
 
 Pages: Customer chat · Scenario simulator (LangWatch) · Support desk (human-in-the-loop) · Policy library ·
-Observability (MLflow + AI Gateway) · Agentic lifecycle · Docs. See README.md for the three ways to run it (local full stack,
+Observability (MLflow + AI Gateway) · MLflow lab (gateway, prompts, MCP, skills, evaluation) · Agentic lifecycle · Docs. See README.md for the three ways to run it (local full stack,
 local Codex only, Render).
 """
 import sys
@@ -16,7 +16,7 @@ import streamlit as st  # noqa: E402
 
 st.set_page_config(page_title="Kartify Support", page_icon="🛒", layout="wide")
 
-from ui import chat, desk, docs, lifecycle, observability, policies, simulator  # noqa: E402
+from ui import chat, desk, docs, lifecycle, mlflow_lab, observability, policies, simulator  # noqa: E402
 
 from kartify import embedded_mlflow, tracking  # noqa: E402
 
@@ -26,7 +26,8 @@ nav = st.navigation({
                 st.Page(observability.page, title="Observability", icon="📈", url_path="observability")],
     "Operations": [st.Page(desk.page, title="Support desk", icon="🧑‍💼", url_path="desk"),
                    st.Page(policies.page, title="Policy library", icon="📚", url_path="policies")],
-    "Learn": [st.Page(lifecycle.page, title="Agentic lifecycle", icon="🗺️", url_path="lifecycle"),
+    "Learn": [st.Page(mlflow_lab.page, title="MLflow lab", icon="🛰️", url_path="mlflow-lab"),
+              st.Page(lifecycle.page, title="Agentic lifecycle", icon="🗺️", url_path="lifecycle"),
               st.Page(docs.page, title="Docs", icon="📖", url_path="docs")],
 })
 tracking.BACKGROUND = True              # a page never waits for MLflow to start or wake up

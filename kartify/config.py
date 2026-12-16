@@ -81,6 +81,7 @@ LLM_RETRIES = 1                                    # one extra try for timeouts 
 MAX_REVISIONS = int(_env("KARTIFY_MAX_REVISIONS", "2"))           # Critique Loop budget per turn
 QUALITY_THRESHOLD = float(_env("KARTIFY_QUALITY_THRESHOLD", "0.8"))
 AUTO_APPROVE_LIMIT = float(_env("KARTIFY_AUTO_APPROVE_LIMIT", "100"))   # refunds above this go to a human (RR-11)
+PROMPTS_FROM_REGISTRY = _env("KARTIFY_PROMPTS_FROM_REGISTRY", "on") == "on"   # agent prompts: MLflow alias "production"
 MAX_QUERY_CHARS = 800
 POLICY_TOP_K = 4
 # The local LLM guard runs when the gateway's guardrails do not (codex/openai modes). "on" forces it everywhere.
