@@ -322,9 +322,35 @@ def packages() -> list[dict]:
              what="Versioned prompt templates with commit messages, tags and aliases (e.g. @production).",
              why="Each fix to a prompt becomes a new version (router v2, responder v2, critic v3), and session runs log the "
                  "prompt_version they used - so a regression can be traced to a prompt change.",
-             apis=["mlflow.genai.register_prompt(name, template, commit_message, tags)", "mlflow.genai.load_prompt('prompts:/name@latest')",
+             apis=["mlflow.genai.register_prompt(name, template, commit_message, tags)", "mlflow.genai.load_prompt('prompts:/name@production')",
                    "MlflowClient().set_prompt_alias"],
-             where=["kartify/prompts.py (register_all)"], gotcha="MLflow templates use {{var}}; ours use {var}, converted on registration."),
+             where=["kartify/prompts.py (get, register_all)"], gotcha="The agent loads @production on each turn and uses the code's text if the variables differ. MLflow templates use {{var}}; ours use {var}, converted on registration."),
+        dict(name="MCP server + MLflow MCP Registry", ver="MCP 2025-06-18 · mlflow " + v("mlflow"), group="LLMOps", sig="bridge",
+             what="MCP (Model Context Protocol) is a standard way for an agent to find and call tools. The app serves three "
+                  "read-only tools at /mcp: get_order_facts, check_eligibility and search_policy. MLflow's MCP Registry lists the "
+                  "server, its version, tools and address; it does not run them.",
+             why="Claude Code, Codex or any MCP client gets the same facts and decisions as the Kartify agent, from the same functions.",
+             apis=["claude mcp add --transport http kartify http://localhost:8501/mcp", "codex mcp add kartify --url http://localhost:8501/mcp",
+                   "JSON-RPC: initialize, tools/list, tools/call", "mlflow.genai.register_mcp_server(server_json, tools, status)",
+                   "mlflow.genai.create_mcp_access_endpoint(server_name, url, server_alias)"],
+             where=["kartify/mcp_server.py", "kartify/registry.py (register_mcp)", "app.py (/mcp route)", "ui/mlflow_lab.py (MCP tab)"],
+             gotcha="Raise VERSION in mcp_server.py when the tools change, or the registry keeps the old list. Matching IDs are not a "
+                    "login: add authentication before using real data."),
+        dict(name="MLflow Skill Registry", ver=v("mlflow"), group="LLMOps", sig="docs",
+             what="A skill is a folder with a SKILL.md: instructions a coding agent loads when a task matches. The registry versions "
+                  "skills and gives them aliases, like prompts.",
+             why="The team's way of working travels with the project: use the support tools correctly, review traces the same way.",
+             apis=["mlflow.genai.register_skill(source=folder)", "mlflow skills pull skills:/kartify-trace-review@production"],
+             where=["skills/", "kartify/registry.py (register_skills)"],
+             gotcha="For coding agents only: the Kartify chat agent does not load them. MLflow marks this registry as experimental."),
+        dict(name="MLflow evaluation", ver=v("mlflow"), group="Testing", sig="grade",
+             what="mlflow.genai.evaluate runs the agent on a golden dataset and scores each answer, with the full trace per row.",
+             why="Two scorers in code check what the agent did; one LLM judge checks what it said. Run it before moving a prompt's "
+                 "production alias.",
+             apis=["scripts/run_eval.sh --limit 4", "mlflow.genai.create_dataset / merge_records", "@mlflow.genai.scorer",
+                   "mlflow.genai.evaluate(data, scorers, predict_fn)"],
+             where=["kartify/evaluate.py", "ui/mlflow_lab.py (Evaluation tab)"],
+             gotcha="Tickets opened during an evaluation go to a temporary database, not to the Support desk."),
         dict(name="LangWatch Scenario", ver=v("langwatch-scenario"), group="Testing", sig="grade",
              what="Agent simulation testing: a UserSimulatorAgent (an LLM playing the customer from a persona) talks to your "
                   "agent through an AgentAdapter; a JudgeAgent grades the conversation against criteria (calling a "
@@ -340,7 +366,7 @@ def packages() -> list[dict]:
              what="A client that speaks to 100+ model providers with one OpenAI-style API; LangWatch Scenario uses it for "
                   "the simulator and the judge.",
              why="Pointed at our gateway endpoint kartify-simulator (or the Codex bridge / OpenAI), so test traffic is also "
-                 "traced and budgeted.", apis=["model='openai/kartify-simulator'", "api_base=<gateway>/gateway/mlflow/v1"],
+                 "traced and budgeted.", apis=["model='openai/kartify-simulator'", "api_base=<gateway>/gateway/openai/v1"],
              where=["scenarios/results.py (model_config)"],
              gotcha="Heavy (~330 MB with Scenario): imported only when a run starts; switched off on Render's 512 MB free plan."),
         dict(name="Codex CLI (codex exec)", ver=codex_v, group="Model access", sig="server",
