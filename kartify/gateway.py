@@ -87,6 +87,10 @@ class Gateway:
     def endpoint(self, name: str, model_id: str, experiment_id: str | None) -> dict:
         for e in self.endpoints():
             if e.get("name") == name:
+                if [m.get("model_definition_id") for m in e.get("model_mappings", [])] != [model_id]:
+                    # the provider changed (Codex <-> API key): point the existing endpoint at the new model
+                    self.post("/gateway/endpoints/update", {"endpoint_id": e["endpoint_id"], "model_configs": [
+                        {"model_definition_id": model_id, "linkage_type": "PRIMARY", "weight": 1.0}]})
                 return e
         body = {"name": name, "usage_tracking": True,
                 "model_configs": [{"model_definition_id": model_id, "linkage_type": "PRIMARY", "weight": 1.0}]}
