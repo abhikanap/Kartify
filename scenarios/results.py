@@ -21,7 +21,9 @@ def model_config() -> dict:
     """litellm settings for the simulator + judge, matching how the agent reaches its model."""
     mode = L.mode()
     if mode == "gateway":
-        return {"model": f"openai/{C.ENDPOINTS['simulator']}", "api_base": C.MLFLOW_TRACKING_URI.rstrip("/") + "/gateway/mlflow/v1",
+        # The gateway's pass-through route: /gateway/mlflow/v1 drops "additionalProperties" from nested tool schemas
+        # (MLflow 3.18), and OpenAI then refuses the judge's strict finish_test tool with HTTP 400.
+        return {"model": f"openai/{C.ENDPOINTS['simulator']}", "api_base": C.MLFLOW_TRACKING_URI.rstrip("/") + "/gateway/openai/v1",
                 "api_key": "gateway-no-key", "via": f"AI Gateway · {C.ENDPOINTS['simulator']}"}
     if mode == "codex":
         from kartify import services

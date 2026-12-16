@@ -93,7 +93,8 @@ def _start(name: str, cmd: list, port: int, env: dict, timeout: float) -> dict:
 
 
 def mlflow_env() -> dict:
-    return {**os.environ,
+    # the server needs no provider key in its environment: the gateway keeps it as an encrypted secret
+    return {**{k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"},
             "MLFLOW_CRYPTO_KEK_PASSPHRASE": private_value(LAB / ".mlflow_kek"),   # encrypts the gateway's stored secrets
             "MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS": "true",                 # upstream is the bridge on 127.0.0.1
             "MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES": "https,http",             # plain http on loopback only
