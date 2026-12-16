@@ -12,44 +12,127 @@
         assessments on the trace: groundedness, precision, completeness (LLM_JUDGE: critic),
                                   deterministic checks (CODE), customer thumbs up/down (HUMAN)
 
-Everything is a no-op when MLFLOW_TRACKING_URI is empty (e.g. Render without an MLflow server).
+Everything is a no-op while MLflow is not reachable. A server that is starting or asleep (Render's free services sleep)
+is tried again every few seconds, so tracing switches on by itself; in the app this happens in the background.
 """
 from __future__ import annotations
 
 import os
 import threading
+import time
+import urllib.error
+import urllib.request
 from contextlib import contextmanager
+from functools import wraps
 from typing import Any
 
 from kartify import config as C
 from kartify.logging_setup import get_logger
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
+# MLflow's client retries for minutes by default; a customer must not wait for that when the server is gone.
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "30")
 log = get_logger("kartify.tracking")
 _STATE: dict = {}
 _LOCK = threading.Lock()
+RETRY_S = 15
+BACKGROUND = False                       # True in the app: enabled() answers at once and a thread does the connecting
+_CONNECTOR: threading.Thread | None = None
 
 
 def enabled() -> bool:
-    return bool(C.MLFLOW_TRACKING_URI) and _init()
+    if not C.MLFLOW_TRACKING_URI:
+        return False
+    return bool(_STATE.get("ok")) if BACKGROUND else _init()
+
+
+def connect_in_background() -> None:
+    """For the app: enabled() answers at once, and a thread keeps trying until MLflow is there. Safe on every rerun."""
+    global BACKGROUND, _CONNECTOR
+    if _CONNECTOR or not C.MLFLOW_TRACKING_URI:
+        return
+    BACKGROUND = True
+
+    def loop():
+        while True:                                            # also reconnects after a lost server (see _lost)
+            _init()
+            time.sleep(3)
+    _CONNECTOR = threading.Thread(target=loop, name="mlflow-connect", daemon=True)
+    _CONNECTOR.start()
+
+
+def _lost(what: str, exc: Exception) -> None:
+    """A tracking call failed. Log it, and if the server itself is gone switch tracing off until it answers again."""
+    log.warning("MLflow %s failed: %s", what, str(exc)[:300])
+    if _STATE.get("ok") and (problem := _reachable(C.MLFLOW_TRACKING_URI)):
+        _STATE.update(ok=False, error=problem, retry_at=time.time() + RETRY_S / 3)
+
+
+def _safe(fn):
+    """Tracing is never worth a failed chat: on any error the decorated call logs it and returns None."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            _lost(fn.__name__, exc)
+            return None
+    return wrapper
+
+
+def status() -> dict:
+    """For the UI. state: off (nothing configured) | connecting | on."""
+    if not C.MLFLOW_TRACKING_URI:
+        return {"state": "off", "detail": ""}
+    if enabled():
+        return {"state": "on", "detail": ""}
+    from kartify import embedded_mlflow
+    emb = embedded_mlflow.status()
+    return {"state": "connecting", "detail": emb["detail"] or _STATE.get("error", ""), "embedded": emb["state"] != "off"}
+
+
+def _reachable(uri: str) -> str:
+    """'' when the server answers, else the reason. Quick, because MLflow's own client retries for minutes."""
+    from kartify import embedded_mlflow
+    emb = embedded_mlflow.status()
+    if emb["state"] in ("starting", "failed"):                 # our own child process: no need to ask over HTTP
+        return emb["detail"] or "starting"
+    if not uri.startswith(("http://", "https://")):
+        return ""                                              # sqlite:, databricks, file store
+    try:
+        urllib.request.urlopen(uri.rstrip("/") + "/health", timeout=8).close()
+    except urllib.error.HTTPError as exc:
+        return f"HTTP {exc.code} (starting or waking up)" if exc.code >= 500 else ""
+    except OSError as exc:
+        return f"not reachable yet: {exc}"
+    return ""
 
 
 def _init() -> bool:
     with _LOCK:
-        if "ok" in _STATE:
-            return _STATE["ok"]
+        if _STATE.get("ok"):
+            return True
+        if time.time() < _STATE.get("retry_at", 0):
+            return False
+        if problem := _reachable(C.MLFLOW_TRACKING_URI):
+            if problem != _STATE.get("error"):
+                log.info("MLflow %s: %s", C.MLFLOW_TRACKING_URI, problem)
+            _STATE.update(ok=False, experiment_id=None, error=problem, retry_at=time.time() + RETRY_S / 3)
+            return False
         try:
             import mlflow
             mlflow.set_tracking_uri(C.MLFLOW_TRACKING_URI)
             exp = mlflow.set_experiment(C.EXPERIMENT)
-            _STATE.update(ok=True, experiment_id=exp.experiment_id)
+            _STATE.update(ok=True, experiment_id=exp.experiment_id, error="")
             log.info("MLflow tracking on: %s experiment=%s (%s)", C.MLFLOW_TRACKING_URI, C.EXPERIMENT, exp.experiment_id)
         except Exception as exc:                     # a missing server must never break the chat
-            log.warning("MLflow tracking disabled: %s", exc)
-            _STATE.update(ok=False, experiment_id=None)
+            log.warning("MLflow not usable yet, will retry: %s", exc)
+            _STATE.update(ok=False, experiment_id=None, error=str(exc)[:300], retry_at=time.time() + RETRY_S)
         return _STATE["ok"]
 
 
+@_safe
 def experiment_id(name: str | None = None) -> str | None:
     if not enabled():
         return None
@@ -63,7 +146,13 @@ def experiment_id(name: str | None = None) -> str | None:
 
 def ui_url(path: str = "") -> str:
     base = os.getenv("KARTIFY_MLFLOW_PUBLIC_URL", C.MLFLOW_TRACKING_URI).rstrip("/")
-    return f"{base}/{path.lstrip('/')}" if path else base
+    return f"{base}/{path.lstrip('/')}"
+
+
+def public_ui_url() -> str:
+    """The full address to show or share: https://<app>.onrender.com/mlflow/ for the embedded server."""
+    url = ui_url()
+    return os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/") + url if url.startswith("/") else url
 
 
 # ── Spans ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -78,6 +167,14 @@ class _NullSpan:
     def set_status(self, *_): pass
 
 
+def _close(cm, exc) -> None:
+    try:
+        cm.__exit__(type(exc) if exc else None, exc, exc.__traceback__ if exc else None)
+    except BaseException as err:
+        if err is not exc:                                # __exit__ re-raises the body's own error; the caller does that
+            _lost("end_span", err)
+
+
 @contextmanager
 def span(name: str, span_type: str = "CHAIN", inputs: Any = None, attributes: dict | None = None,
          run_id: str | None = None):
@@ -89,12 +186,23 @@ def span(name: str, span_type: str = "CHAIN", inputs: Any = None, attributes: di
     kwargs = {"name": name, "span_type": span_type}
     if run_id:
         kwargs["run_id"] = run_id
-    with mlflow.start_span(**kwargs) as s:
+    try:
+        cm = mlflow.start_span(**kwargs)
+        s = cm.__enter__()
         if inputs is not None:
             s.set_inputs(inputs)
         if attributes:
             s.set_attributes({k: v for k, v in attributes.items() if v is not None})
+    except Exception as exc:                          # starting the span failed, not the work inside it
+        _lost("start_span", exc)
+        yield _NullSpan()
+        return
+    try:
         yield s
+    except BaseException as exc:
+        _close(cm, exc)
+        raise
+    _close(cm, None)
 
 
 def update_trace(tags: dict | None = None, session_id: str | None = None, user: str | None = None,
@@ -162,10 +270,11 @@ def log_feedback(trace_id: str | None, name: str, value, source: str = "LLM_JUDG
         mlflow.log_feedback(trace_id=trace_id, name=name, value=value, rationale=rationale,
                             source=AssessmentSource(source_type=source, source_id=source_id))
     except Exception as exc:
-        log.warning("log_feedback %s failed: %s", name, exc)
+        _lost(f"log_feedback {name}", exc)
 
 
 # ── Runs (sessions, scenario suites) ──────────────────────────────────────────────────────────────────────────
+@_safe
 def start_run(name: str, params: dict, tags: dict | None = None, experiment: str | None = None) -> str | None:
     """Create a run WITHOUT making it the thread's active run (Streamlit reruns the script on several threads)."""
     if not enabled():
@@ -178,6 +287,7 @@ def start_run(name: str, params: dict, tags: dict | None = None, experiment: str
     return run.info.run_id
 
 
+@_safe
 def log_metrics(run_id: str | None, metrics: dict, step: int | None = None):
     if not (enabled() and run_id):
         return
@@ -188,6 +298,7 @@ def log_metrics(run_id: str | None, metrics: dict, step: int | None = None):
             client.log_metric(run_id, k, float(v), step=step or 0)
 
 
+@_safe
 def set_run_tags(run_id: str | None, tags: dict):
     if not (enabled() and run_id):
         return
@@ -197,6 +308,7 @@ def set_run_tags(run_id: str | None, tags: dict):
         client.set_tag(run_id, k, str(v))
 
 
+@_safe
 def log_dict(run_id: str | None, data, artifact_file: str):
     if not (enabled() and run_id):
         return
@@ -204,6 +316,7 @@ def log_dict(run_id: str | None, data, artifact_file: str):
     MlflowClient().log_dict(run_id, data, artifact_file)
 
 
+@_safe
 def log_table(run_id: str | None, rows: list[dict], artifact_file: str):
     if not (enabled() and run_id and rows):
         return
@@ -212,6 +325,7 @@ def log_table(run_id: str | None, rows: list[dict], artifact_file: str):
     MlflowClient().log_table(run_id, pd.DataFrame(rows), artifact_file)
 
 
+@_safe
 def end_run(run_id: str | None, status: str = "FINISHED"):
     if not (enabled() and run_id):
         return

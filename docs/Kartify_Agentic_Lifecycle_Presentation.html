@@ -438,7 +438,6 @@ services:
     name: kartify-support
     runtime: docker
     plan: free
-    rootDir: Week-1/Kartify-Codex-Agent
     healthCheckPath: /_stcore/health
     envVars:
       - key: KARTIFY_LLM_MODE
@@ -447,12 +446,11 @@ services:
         sync: false          <span class="c"># asked for at creation</span>
       - key: KARTIFY_SIMULATOR_RUNS
         value: "off"         <span class="c"># keep within 512 MB</span>
-  - type: web                <span class="c"># optional demo MLflow server</span>
-    name: kartify-mlflow
-    dockerfilePath: ./Dockerfile.mlflow</code></pre>
+      - key: KARTIFY_EMBED_MLFLOW
+        value: "on"          <span class="c"># MLflow UI at /mlflow/</span></code></pre>
 <div data-stagger>
-<div class="card"><h3><svg data-csig="key"></svg>Free plan realities</h3><p>512 MB / 0.1 CPU · sleeps after 15 min (≈1 min to wake) · <b>no persistent disk</b> (ops SQLite and MLflow data reset) · free services can't receive private-network traffic → reach MLflow by its public URL.</p></div>
-<div class="card"><h3><svg data-csig="shield"></svg>Image</h3><p><code>python:3.12-slim</code>, non-root, binds <code>$PORT</code>, health check, Streamlit as PID 1. Measured under a 512 MB limit: all six pages = <b>174 MB</b>. A scenario run would add ~330 MB (LangWatch + litellm), so on Render <code>KARTIFY_SIMULATOR_RUNS=off</code> and the simulator shows the published suites.</p></div>
+<div class="card"><h3><svg data-csig="key"></svg>Free plan realities</h3><p>512 MB / 0.1 CPU · sleeps after 15 min (≈1 min to wake) · <b>no persistent disk</b> (ops SQLite and MLflow data reset). MLflow starts after the first page, so tracing is on 2-3 minutes after a cold start.</p></div>
+<div class="card"><h3><svg data-csig="shield"></svg>Image</h3><p><code>python:3.12-slim</code>, non-root, binds <code>$PORT</code>, health check, Streamlit as PID 1. Measured under a 512 MB limit: app + its own MLflow = <b>about 420 MB</b>. The MLflow UI is public but read-only at <code>/mlflow/</code>. A scenario run would add ~330 MB (LangWatch + litellm), so on Render <code>KARTIFY_SIMULATOR_RUNS=off</code> and the simulator shows the published suites.</p></div>
 <div class="card"><h3><svg data-csig="docs"></svg>docker-compose</h3><p>Render deploys Dockerfiles and Blueprints; <code>docker-compose.yml</code> is for running app + MLflow locally.</p></div>
 </div></div>
 </article>

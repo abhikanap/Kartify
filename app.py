@@ -27,6 +27,8 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from starlette.routing import Route
 
+from kartify import embedded_mlflow
+
 ROOT = Path(__file__).resolve().parent
 DOCS = (ROOT / "docs").resolve()
 ALLOWED = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".drawio": "application/xml"}
@@ -34,6 +36,7 @@ PAGES = [("langgraph_workflow.html", "🔀 LangGraph workflow", "Every node, edg
          ("architecture/index.html", "🏗️ Architecture", "Four live diagrams; play a flow, build the system up stage by stage"),
          ("Kartify_Agentic_Lifecycle_Presentation.html", "🎞️ Presentation", "30 slides through the 8 lifecycle stages")]
 
+embedded_mlflow.start()      # no-op unless KARTIFY_EMBED_MLFLOW=on (Docker/Render) and no external MLFLOW_TRACKING_URI
 os.environ["KARTIFY_DOCS_ROUTE"] = "/view"          # tells the UI that "open in a new tab" links will work
 
 
@@ -57,4 +60,7 @@ async def view(request: Request):
     return FileResponse(target, media_type=ALLOWED[target.suffix], headers={"Cache-Control": "no-cache"})
 
 
-app = st.App(str(ROOT / "kartify_ui.py"), routes=[Route("/view", view), Route("/view/{path:path}", view)])
+app = st.App(str(ROOT / "kartify_ui.py"), routes=[
+    Route("/view", view), Route("/view/{path:path}", view),
+    # MLflow UI of the embedded server, read-only (kartify/embedded_mlflow.py)
+    Route("/mlflow", embedded_mlflow.proxy), Route("/mlflow/{path:path}", embedded_mlflow.proxy, methods=["GET", "POST"])])

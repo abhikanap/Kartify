@@ -6,8 +6,9 @@ import time
 
 import pandas as pd
 import streamlit as st
+from mlflow.exceptions import MlflowException
 
-from kartify import config as C, llm, tracking
+from kartify import config as C, embedded_mlflow, llm, tracking
 from ui.common import page_header, sidebar_status
 
 
@@ -37,16 +38,34 @@ def _runs(experiment: str) -> pd.DataFrame:
 
 
 def page():
+    try:
+        _page()
+    except (MlflowException, OSError) as exc:              # the server went away while the page was loading
+        st.info("MLflow stopped answering while this page was loading. Tracing reconnects by itself; reload in a moment.")
+        st.caption(str(exc)[:300])
+
+
+def _page():
     page_header("Observability", "MLflow traces · session runs · scenario suites · AI Gateway guardrails & budget")
     sidebar_status()
-    if not tracking.enabled():
-        st.warning("MLflow tracing is off. Start the local stack (`scripts/dev.sh`) or set MLFLOW_TRACKING_URI.")
+    state = tracking.status()
+    if state["state"] == "connecting":
+        st.info("MLflow is starting or waking up. This page opens by itself when it answers; on a free instance that can take "
+                "a minute or two." + (f"\n\nLast check: {state['detail']}" if state["detail"] else ""))
         return
+    if state["state"] == "off":
+        st.warning("MLflow tracing is off. Locally, start the stack with `scripts/run_all.sh`. In a container or on Render, set "
+                   "`KARTIFY_EMBED_MLFLOW=on` (the Dockerfile already does) or point `MLFLOW_TRACKING_URI` at a server.")
+        return
+    st.markdown(f"**MLflow UI:** [{tracking.public_ui_url()}]({tracking.ui_url()})"
+                + (" · read-only, running inside this app; its data resets when the instance restarts"
+                   if embedded_mlflow.status()["state"] != "off" else ""))
     exp = tracking.experiment_id()
-    st.markdown(f"MLflow: [{C.EXPERIMENT}]({tracking.ui_url(f'#/experiments/{exp}')}) · "
-                f"[{C.SCENARIO_EXPERIMENT}]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id(C.SCENARIO_EXPERIMENT)))}) · "
-                f"[{C.GATEWAY_EXPERIMENT}]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id(C.GATEWAY_EXPERIMENT)))}) · "
-                f"[AI Gateway]({tracking.ui_url('#/gateway')}) · [Prompts]({tracking.ui_url('#/prompts')})")
+    gateway = llm.mode() == "gateway"
+    st.markdown(f"Experiments: [{C.EXPERIMENT}]({tracking.ui_url(f'#/experiments/{exp}')}) · "
+                f"[{C.SCENARIO_EXPERIMENT}]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id(C.SCENARIO_EXPERIMENT)))})"
+                + ("" if not gateway else f" · [{C.GATEWAY_EXPERIMENT}]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id(C.GATEWAY_EXPERIMENT)))}) · "
+                f"[AI Gateway]({tracking.ui_url('#/gateway')}) · [Prompts]({tracking.ui_url('#/prompts')})"))
     t1, t2, t3, t4, t5 = st.tabs(["🧵 Traces", "🏃 Session runs", "🧪 Scenario suites", "🛰️ AI Gateway", "📜 Logs"])
 
     with t1:
@@ -87,8 +106,10 @@ def page():
             st.line_chart(view.sort_values("start_time").set_index("start_time")[["pass_rate"]])
 
     with t4:
-        if llm.mode() != "gateway":
-            st.caption("The app is not in gateway mode right now.")
+        if not gateway:
+            st.info(f"This deployment calls the model directly (`{llm.mode()}` mode), so there is no AI Gateway to show. The same "
+                    "safety checks run in the app's own guard. `scripts/run_all.sh` starts the full gateway stack locally.")
+            return
         try:
             from kartify.gateway import Gateway
             gw = Gateway(C.MLFLOW_TRACKING_URI)

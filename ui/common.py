@@ -6,7 +6,7 @@ import json
 
 import streamlit as st
 
-from kartify import config as C, llm, policy_rag, tracking
+from kartify import config as C, embedded_mlflow, llm, policy_rag, tracking
 
 OUTCOME = {"answered": ("🟢", "answered"), "action_done": ("✅", "request created"), "decline": ("↩️", "declined"),
            "exit": ("👋", "conversation ended"), "escalated": ("🧑‍💼", "handed to a human"),
@@ -76,6 +76,30 @@ def mode_info() -> dict:
     return llm.describe()
 
 
+def mlflow_status():
+    """MLflow line of the sidebar. While the server starts or wakes up it checks again by itself."""
+    if tracking.status()["state"] != "connecting":
+        _mlflow_line()
+    else:
+        _mlflow_waiting()
+
+
+def _mlflow_line():
+    if tracking.status()["state"] == "on":
+        st.markdown(f"📈 [MLflow UI]({tracking.ui_url()}) · tracing on")
+    else:
+        st.caption("📈 MLflow tracing off (set MLFLOW_TRACKING_URI, or KARTIFY_EMBED_MLFLOW=on)")
+
+
+@st.fragment(run_every=10)
+def _mlflow_waiting():
+    if tracking.status()["state"] == "connecting":
+        failed = embedded_mlflow.status()["state"] == "failed"
+        st.caption("📈 MLflow stopped; see Observability" if failed else "📈 MLflow is starting… tracing switches on by itself")
+    else:
+        st.rerun()
+
+
 def sidebar_status():
     info = mode_info()
     with st.sidebar:
@@ -92,10 +116,7 @@ def sidebar_status():
             st.caption(f"{C.OPENAI_MODEL} · local LLM guard")
         else:
             st.caption("Set OPENAI_API_KEY, install the Codex CLI, or run `scripts/dev.sh`.")
-        if tracking.enabled():
-            st.markdown(f"📈 [MLflow UI]({tracking.ui_url()}) · tracing on")
-        else:
-            st.caption("📈 MLflow tracing off (set MLFLOW_TRACKING_URI)")
+        mlflow_status()
         st.caption(f"🗓️ Store date: **{C.STORE_DATE:%d %B %Y}** (simulated)")
 
 

@@ -2,8 +2,7 @@
 # Render deploys from Dockerfiles; it does not run docker-compose.yml (that file is for local use).
 #
 # Free plan facts that shape this setup: 512 MB RAM / 0.1 CPU, spins down after 15 min idle (~1 min to wake),
-# no persistent disk (the SQLite ops db and MLflow data reset on restart), and free web services cannot receive
-# private-network traffic, so the app reaches the optional MLflow service over its public URL.
+# no persistent disk (the SQLite ops db and MLflow data reset on restart). One service is enough: MLflow runs inside it.
 services:
   - type: web
     name: kartify-support
@@ -16,7 +15,7 @@ services:
     autoDeployTrigger: commit
     envVars:
       - key: KARTIFY_LLM_MODE
-        value: openai                       # or "gateway" once kartify-mlflow is configured (see README)
+        value: openai                       # or "gateway" with your own MLflow server and its AI Gateway
       - key: OPENAI_API_KEY
         sync: false                         # Render asks for it at creation; stored as a secret
       - key: OPENAI_BASE_URL
@@ -25,19 +24,6 @@ services:
         value: gpt-4o-mini
       - key: KARTIFY_SIMULATOR_RUNS
         value: "off"                        # LangWatch + litellm need ~330 MB more than the free 512 MB; history still shows
-      - key: MLFLOW_TRACKING_URI
-        sync: false                         # optional: https://kartify-mlflow.onrender.com to trace every turn
-
-  # Optional demo MLflow server (tracking UI, AI Gateway with guardrails, prompt registry). Remove if not needed.
-  - type: web
-    name: kartify-mlflow
-    runtime: docker
-    plan: free
-    region: oregon
-    dockerfilePath: ./Dockerfile.mlflow
-    dockerContext: .
-    healthCheckPath: /health
-    autoDeployTrigger: commit
-    envVars:
-      - key: MLFLOW_CRYPTO_KEK_PASSPHRASE
-        generateValue: true
+      - key: KARTIFY_EMBED_MLFLOW
+        value: "on"                         # MLflow runs inside this service; its UI is read-only at /mlflow/
+      # To use your own MLflow server instead, add MLFLOW_TRACKING_URI in the dashboard. It takes priority.

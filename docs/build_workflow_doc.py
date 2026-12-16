@@ -293,7 +293,7 @@ def packages() -> list[dict]:
                    "mlflow.tracing.get_tracing_context_headers_for_http_request()"],
              where=["kartify/tracking.py", "kartify/graph.py (TurnTrace.step, run_turn, _log_turn)", "kartify/llm.py"],
              gotcha="Runs are created with MlflowClient (not mlflow.start_run) so no thread-local active run leaks across "
-                    "Streamlit threads. Everything is a no-op when MLFLOW_TRACKING_URI is empty (Render without MLflow)."),
+                    "Streamlit threads. Everything is a no-op while no server answers; in Docker and on Render the app runs its own (embedded_mlflow.py, UI at /mlflow/)."),
         dict(name="MLflow AI Gateway", ver=v("mlflow"), group="LLMOps", sig="gateway",
              what="Built into the MLflow 3 server: secrets (encrypted provider keys) → model definitions → named endpoints "
                   "(OpenAI-compatible /gateway/mlflow/v1/chat/completions), usage tracking (a trace per request with cost), "
@@ -387,7 +387,7 @@ def packages() -> list[dict]:
                   "service (and optionally an MLflow service).", why="Same code, model route chosen by environment "
                   "(KARTIFY_LLM_MODE=openai on Render).", apis=["render.yaml: runtime docker, plan free, healthCheckPath, envVars sync:false"],
              where=["Dockerfile", "Dockerfile.mlflow", "render.yaml", "docker-compose.yml (local only)"],
-             gotcha="Measured: 174 MB for all pages under a 512 MB limit; scenario runs off on Render."),
+             gotcha="Measured: about 420 MB for the app plus its embedded MLflow under a 512 MB limit; scenario runs off on Render."),
         dict(name="Playwright (checks)", ver=v("playwright"), group="Testing", sig="bug",
              what="Drives the real installed Chrome headlessly.", why="Every page and one full chat turn are checked in a "
                   "real browser; the deck is checked slide by slide at desktop and phone widths.",

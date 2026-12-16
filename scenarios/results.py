@@ -13,7 +13,8 @@ PUBLISHED = Path(__file__).resolve().parent / "published"     # suite results sh
 
 
 def runs_enabled() -> bool:
-    return os.getenv("KARTIFY_SIMULATOR_RUNS", "on") != "off"
+    """A run needs ~330 MB more than a free Render instance can spare, so on Render it is off unless asked for."""
+    return (os.getenv("KARTIFY_SIMULATOR_RUNS") or ("off" if os.getenv("RENDER") else "on")) != "off"
 
 
 def model_config() -> dict:
