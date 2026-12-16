@@ -107,8 +107,8 @@ def _page():
 
     with t4:
         if not gateway:
-            st.info(f"This deployment calls the model directly (`{llm.mode()}` mode), so there is no AI Gateway to show. The same "
-                    "safety checks run in the app's own guard. `scripts/run_all.sh` starts the full gateway stack locally.")
+            st.info(f"The app calls the model directly right now (`{llm.mode()}` mode) and its own guard does the safety checks. In "
+                    "a container the gateway takes over a little after MLflow starts; locally, `scripts/run_all.sh` starts it.")
             return
         try:
             from kartify.gateway import Gateway

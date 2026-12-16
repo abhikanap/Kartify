@@ -19,7 +19,7 @@ evaluation → safety and guardrails → deployment → monitoring → continuou
 | 🛰️ **MLflow AI Gateway** | One endpoint per role, **BEFORE/AFTER guardrails** (MLflow judges run by the gateway), a budget policy, and usage traces. The app never holds a provider key |
 | 📈 **MLflow tracing** | One trace per turn (node, LLM, tool and retriever spans), quality assessments on every trace, one run per session or test suite, and a Prompt Registry |
 | 🧪 **LangWatch Scenario tests** | 17 scenarios: a simulated customer talks to the agent, and an LLM judge plus code expectations grade it. Latest full suite: **17/17** |
-| 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
+| 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, MLflow lab, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
 | ☁️ **Render-ready** | Dockerfile + `render.yaml` Blueprint for one free web service, with MLflow built in at `/mlflow/`. App + MLflow use about 420 MB of the 512 MB limit |
 
 ## Quick start
@@ -76,7 +76,7 @@ scripts/run_all.sh --down             # stop the app and the local stack
    `https://api.openai.com/v1`) if your key belongs to an OpenAI-compatible proxy; leave it empty for OpenAI itself.
    The sidebar then says "Connected", or tells you what is wrong with the key or the address.
 
-That is all. MLflow runs inside the same service, so there is no tracking URL to configure:
+That is all. MLflow and its AI Gateway run inside the same service, so there is nothing else to configure:
 
 | URL | What |
 | --- | --- |
@@ -86,7 +86,12 @@ That is all. MLflow runs inside the same service, so there is no tracking URL to
 
 **After a cold start, give MLflow two to three minutes.** The page comes first and MLflow starts after it, because a free
 instance has only 0.1 CPU. The sidebar says "MLflow is starting…" and changes to "tracing on" by itself. Chats work in
-the meantime; they are just not traced.
+the meantime; they are just not traced. A minute or so later the AI Gateway is ready and chat switches to it by itself.
+
+**The gateway makes answers slower on a free instance:** each guardrail is one more model call on 0.1 CPU. Measured under
+Render's limits, an answer took 28-50 seconds through the gateway and 14-28 seconds without it. Set
+`KARTIFY_EMBED_GATEWAY=off` to call the API directly; the app's own safety checks then do the job. If the gateway stops, chat
+falls back to the API by itself.
 
 Free-plan facts that shape this setup:
 
@@ -96,7 +101,8 @@ Free-plan facts that shape this setup:
 - The scenario *runner* (LangWatch + litellm, about 330 MB) is off on Render. The Simulator page shows the suites
   published in `scenarios/published/` instead.
 
-`/mlflow/` is public, like the app, and **read-only**: nobody can create, change or delete anything through it. It does
+`/mlflow/` is public, like the app, and **read-only**: nobody can create, change or delete anything through it, call a
+model through the gateway, or read the stored key. It does
 show what visitors typed into the chat, so don't enter personal data in a public demo.
 
 ### Keep traces, or use your own MLflow
@@ -112,9 +118,27 @@ login by default, so protect a public server, above all before configuring its A
 | tracing on | Working | Open **MLflow UI** |
 | MLflow is starting… | Normal for a few minutes after a start | Wait; it changes by itself |
 | tracing off | The deployed version is older than this feature, or `KARTIFY_EMBED_MLFLOW` is `off` | Pull the latest `main` and redeploy; remove the variable |
+| OpenAI API, not MLflow AI Gateway | The gateway is still starting, or `KARTIFY_LLM_MODE` is `openai` from an older setup | Wait; or set `KARTIFY_LLM_MODE` to `auto` |
 | MLflow stopped | It crashed several times | Open **Observability** for the reason; redeploy |
 
 Locally in containers: `OPENAI_API_KEY=... docker compose up --build` runs the app on :8501 and MLflow on :5050.
+
+## MLflow lab: try each feature
+
+The **MLflow lab** page shows what MLflow does in this app, with something to try in each tab. It works locally and on Render.
+
+| Feature | What Kartify does with it | Try it |
+| --- | --- | --- |
+| **AI Gateway** | One endpoint per role. The app sends only the endpoint's name; MLflow holds the provider key, encrypted | See the exact request the app sent: no key in it |
+| **Guardrails** | An LLM judge BEFORE the router and one AFTER the responder, plus a daily budget | Send a prompt injection, or make the model ask for a card number |
+| **Prompt Registry** | The agent loads the version with the alias `production`. Every trace records the versions it used | Add a version in MLflow, move the alias, chat again after 30 seconds |
+| **MCP Registry** | Lists Kartify's own MCP server, served by the app at `/mcp`: three read-only tools | `claude mcp add --transport http kartify http://localhost:8501/mcp` |
+| **Skill Registry** | Two skills in `skills/` for coding agents: use the support tools, review the traces | `mlflow skills pull skills:/kartify-trace-review@production` |
+| **Evaluation** | A golden dataset, two scorers in code and one LLM judge | `scripts/run_eval.sh --limit 4` |
+
+- If a registry prompt loses one of its `{{variables}}`, the agent uses the prompt in the code.
+- The tools at `/mcp` need a matching customer ID and order ID, and cannot create anything.
+- MLflow marks the MCP and Skill registries as experimental.
 
 ## How a turn works
 
@@ -131,7 +155,7 @@ The full, interactive walkthrough is [`docs/langgraph_workflow.html`](docs/langg
 from the code and covers every node, edge, state key, prompt, schema and package, with real replays. Open it in the
 app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
 [architecture](docs/architecture/index.html) and the
-[presentation](docs/Kartify_Agentic_Lifecycle_Presentation.html), 30 slides organised by lifecycle stage.
+[presentation](docs/Kartify_Agentic_Lifecycle_Presentation.html), 31 slides organised by lifecycle stage.
 
 ## Results
 
@@ -139,7 +163,7 @@ app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
 | --- | --- |
 | Scenario suites (17 scenarios) | 7/17 → 12/17 → 17/17 as defects were found and fixed (the history is in `scenarios/published/` and in the deck) |
 | Policy retriever, 14 labelled questions | MRR 0.673 (plain BM25) → 0.756 (synonyms) → 0.929 (synonyms from the eval's misses); hit@4 = 1.0 |
-| Offline tests | 65: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, and the embedded MLflow (read-only route, reconnecting, a lost server), and the OpenAI key and address settings |
+| Offline tests | 93: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, the embedded MLflow (read-only route, reconnecting, a lost server), the OpenAI settings, live prompts, and the MCP server |
 
 ## Project layout
 
@@ -155,6 +179,9 @@ kartify/                the agent package:
   gateway.py            AI Gateway: endpoints, guardrail judges, budget          bridge.py  Codex → OpenAI-compatible
   services.py           start/stop the local MLflow server + bridge              cli.py     headless use
   embedded_mlflow.py    MLflow inside the app's container + the read-only /mlflow/ route (Docker, Render)
+  mcp_server.py         Kartify's read-only MCP tools         registry.py         MCP and skills in MLflow's registries
+  evaluate.py           golden dataset + scorers (MLflow evaluation)
+skills/                 skills for coding agents (Skill Registry)
 policies/               the policy library (original, CC BY 4.0)
 scenarios/              catalog.py (17 scenarios) · runner.py · results.py · published/ (suite results)
 tests/                  offline tests                       scripts/            run_all, run_scenarios, dev.sh, ui_check
@@ -175,6 +202,8 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
 | `OPENAI_API_KEY`, `OPENAI_API_BASE`, `KARTIFY_OPENAI_MODEL` | -, OpenAI, `gpt-4o-mini` | OpenAI-compatible route (and the gateway's OpenAI provider). `OPENAI_BASE_URL` also works; `OPENAI_API_BASE` wins if both are set |
 | `MLFLOW_TRACKING_URI` | empty | Your MLflow server; `scripts/` set it to the local stack. Takes priority over the embedded one |
 | `KARTIFY_EMBED_MLFLOW` | `off` (`on` in the Docker image) | Run MLflow inside the app's container, read-only UI at `/mlflow/` |
+| `KARTIFY_EMBED_GATEWAY` | `on` | In the container: chat through MLflow's AI Gateway with guardrails. `off` = direct calls, faster |
+| `KARTIFY_PROMPTS_FROM_REGISTRY` | `on` | Use the registry's `production` prompts; `off` = always the prompts in the code |
 | `KARTIFY_STORE_DATE` | `2025-07-25` | The simulated "today" (the dataset's dates have no year) |
 | `KARTIFY_MAX_REVISIONS`, `KARTIFY_QUALITY_THRESHOLD` | `2`, `0.8` | Critique Loop budget and pass threshold |
 | `KARTIFY_AUTO_APPROVE_LIMIT` | `100` | Refunds above this wait for a human |

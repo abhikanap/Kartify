@@ -384,8 +384,8 @@ def packages() -> list[dict]:
              where=["kartify/policy_rag.py"], gotcha="Synonyms were added only for misses found by the labelled eval."),
         dict(name="Docker + Render", ver="python:3.12-slim · render.yaml", group="Deployment", sig="server",
              what="A non-root image that binds $PORT with a /_stcore/health check; a Render Blueprint creating a free web "
-                  "service (and optionally an MLflow service).", why="Same code, model route chosen by environment "
-                  "(KARTIFY_LLM_MODE=openai on Render).", apis=["render.yaml: runtime docker, plan free, healthCheckPath, envVars sync:false"],
+                  "service with MLflow and its AI Gateway inside.", why="Same code, model route chosen by environment "
+                  "(auto: the built-in AI Gateway once it is ready, the API directly until then).", apis=["render.yaml: runtime docker, plan free, healthCheckPath, envVars sync:false"],
              where=["Dockerfile", "Dockerfile.mlflow", "render.yaml", "docker-compose.yml (local only)"],
              gotcha="Measured: about 420 MB for the app plus its embedded MLflow under a 512 MB limit; scenario runs off on Render."),
         dict(name="Playwright (checks)", ver=v("playwright"), group="Testing", sig="bug",

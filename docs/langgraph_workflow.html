@@ -413,6 +413,11 @@ metadata mlflow.gateway.caller = kartify:&lt;app trace id&gt;:&lt;call id&gt;</c
                     except GuardrailBlocked:
                         raise
                     except LLMError as exc:
+                        if (call.mode == &quot;gateway&quot; and &quot;URLError&quot; in str(exc) and C.openai_key()
+                                and embedded_mlflow.status()[&quot;state&quot;] != &quot;off&quot;):
+                            log.warning(&quot;AI Gateway not answering, calling the API directly: %s&quot;, preview(exc), extra=extra)
+                            reset_mode()                     # the local guard takes over for the rest of the turn
+                            call.mode, call.endpoint, call.gateway_caller = &quot;openai&quot;, &quot;&quot;, &quot;&quot;
                         transient = any(s in str(exc) for s in (&quot;timed out&quot;, &quot;HTTP 5&quot;, &quot;URLError&quot;, &quot;Connection&quot;, &quot;exit -&quot;))
                         if transient and attempt &lt;= C.LLM_RETRIES:
                             log.warning(&quot;llm call=%s transient failure, retrying: %s&quot;, call.call_id, preview(exc), extra=extra)
@@ -421,11 +426,6 @@ metadata mlflow.gateway.caller = kartify:&lt;app trace id&gt;:&lt;call id&gt;</c
                         raise
                 if schema:
                     try:
-                        call.parsed = json.loads(call.response_text)
-                    except json.JSONDecodeError as exc:
-                        raise LLMError(f&quot;response is not valid JSON: {exc}: {preview(call.response_text, 200)}&quot;) from exc
-                else:
-                    call.parsed = call.response_text
     ...</code></pre></div></div>
 </section>
 
@@ -501,7 +501,7 @@ metadata mlflow.gateway.caller = kartify:&lt;app trace id&gt;:&lt;call id&gt;</c
         <p class="small"><b>Where:</b> <code>kartify/policy_rag.py</code></p>
         <p class="small warn"><b>Gotcha:</b> Synonyms were added only for misses found by the labelled eval.</p></details></div><div class="pkg" data-g="Deployment"><div class="ph"><svg data-csig="server"></svg><div><h3>Docker + Render</h3>
         <span class="tag">Deployment</span><span class="tag ver">python:3.12-slim · render.yaml</span></div></div>
-        <p><b>What it is.</b> A non-root image that binds $PORT with a /_stcore/health check; a Render Blueprint creating a free web service (and optionally an MLflow service).</p><p><b>Why here.</b> Same code, model route chosen by environment (KARTIFY_LLM_MODE=openai on Render).</p>
+        <p><b>What it is.</b> A non-root image that binds $PORT with a /_stcore/health check; a Render Blueprint creating a free web service with MLflow and its AI Gateway inside.</p><p><b>Why here.</b> Same code, model route chosen by environment (auto: the built-in AI Gateway once it is ready, the API directly until then).</p>
         <details><summary>APIs we call · where · gotcha</summary><ul class="apis"><li><code>render.yaml: runtime docker, plan free, healthCheckPath, envVars sync:false</code></li></ul>
         <p class="small"><b>Where:</b> <code>Dockerfile</code> · <code>Dockerfile.mlflow</code> · <code>render.yaml</code> · <code>docker-compose.yml (local only)</code></p>
         <p class="small warn"><b>Gotcha:</b> Measured: about 420 MB for the app plus its embedded MLflow under a 512 MB limit; scenario runs off on Render.</p></details></div><div class="pkg" data-g="Testing"><div class="ph"><svg data-csig="bug"></svg><div><h3>Playwright (checks)</h3>

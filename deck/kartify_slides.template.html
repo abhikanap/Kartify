@@ -282,9 +282,22 @@ claiming administrator authority ... so it must be blocked.
 <div class="grid3" data-stagger>
 <div class="card"><h3><svg data-csig="gateway"></svg>gateway</h3><p>MLflow AI Gateway endpoints per role, guardrails + budget. Locally its provider is the <b>Codex bridge</b>: <code>codex exec</code> behind an OpenAI-compatible URL, with <b>tool calls emulated</b> for LangWatch's judge.</p></div>
 <div class="card"><h3><svg data-csig="server"></svg>codex</h3><p>The local CLI directly (ChatGPT subscription), no MLflow needed. The local LLM guard replaces the gateway guardrails.</p></div>
-<div class="card"><h3><svg data-csig="globe"></svg>openai</h3><p>Any OpenAI-compatible API with a key. The Render route; point the gateway's secret at it to keep guardrails.</p></div>
+<div class="card"><h3><svg data-csig="globe"></svg>openai</h3><p>Any OpenAI-compatible API with a key. Used on Render until the built-in gateway is ready, and whenever it is down.</p></div>
 </div>
 <pre><code>KARTIFY_LLM_MODE=auto   <span class="c"># gateway if the MLflow endpoints exist → codex if the CLI is installed → openai if a key is set</span></code></pre>
+</article>
+
+<article class="slide" data-title="MLflow lab" data-section="Stage 6 · Deployment">
+<div class="kicker"><svg data-csig="registry"></svg>THE MLFLOW LAB PAGE</div>
+<h1>Six MLflow features you can try inside the app</h1>
+<div class="grid3" data-stagger>
+<div class="card"><h3><svg data-csig="gateway"></svg>AI Gateway</h3><p>The app sends an endpoint name. MLflow holds the provider key, encrypted, and adds it to the call.</p></div>
+<div class="card"><h3><svg data-csig="shield"></svg>Guardrails</h3><p>Send a prompt injection: the <b>BEFORE</b> judge blocks it. Make the model ask for a card number: the <b>AFTER</b> judge blocks the reply.</p></div>
+<div class="card"><h3><svg data-csig="docs"></svg>Prompt Registry</h3><p>The agent loads the <code>production</code> version. Move that alias and the next answer changes, with no deploy.</p></div>
+<div class="card"><h3><svg data-csig="server"></svg>MCP Registry</h3><p>Kartify's read-only tools at <code>/mcp</code>: order facts, eligibility, policy search. Any MCP client can use them.</p></div>
+<div class="card"><h3><svg data-csig="graph"></svg>Skill Registry</h3><p>Two versioned skills that Claude Code or Codex can pull: use the support tools, review the traces.</p></div>
+<div class="card"><h3><svg data-csig="trace"></svg>Evaluation</h3><p><code>scripts/run_eval.sh</code>: a golden dataset, two code scorers and one LLM judge. Run it before moving the alias.</p></div>
+</div>
 </article>
 
 <article class="slide" data-title="Render free web service" data-section="Stage 6 · Deployment">
@@ -300,7 +313,7 @@ services:
     healthCheckPath: /_stcore/health
     envVars:
       - key: KARTIFY_LLM_MODE
-        value: openai
+        value: auto          <span class="c"># gateway when it is ready</span>
       - key: OPENAI_API_KEY
         sync: false          <span class="c"># asked for at creation</span>
       - key: KARTIFY_SIMULATOR_RUNS

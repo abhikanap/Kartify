@@ -122,7 +122,7 @@
 <text x="218.8" y="220.8" font-size="13" font-weight="700" style="fill:#FFFFFF">Streamlit pages</text>
 <text x="218.8" y="247.8" font-size="12.3">chat · simulator · desk</text>
 <text x="218.8" y="263.8" font-size="12.3">policies · observability</text>
-<text x="218.8" y="279.8" font-size="12.3">lifecycle</text>
+<text x="218.8" y="279.8" font-size="12.3">MLflow lab · lifecycle</text>
 </g>
 <g class="nd built" data-id="graph" data-stage="2">
 <rect class="halo" x="488.4" y="187.8" width="288.0" height="118.0" rx="12"/>
@@ -230,8 +230,8 @@
 <text x="1664.16" y="247" font-size="12.5">endpoints (OpenAI format)</text>
 </g>
 <g class="lg l6 future" data-n="6"><g class="lb"><circle cx="1645.16" cy="267" r="11" fill="#232F3E"></circle><text x="1645.16" y="271" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">6</text></g>
-<text x="1664.16" y="271" font-size="12.5">Locally the gateway&#x27;s provider is the Codex bridge (your</text>
-<text x="1664.16" y="286" font-size="12.5">ChatGPT subscription)</text>
+<text x="1664.16" y="271" font-size="12.5">Locally the gateway&#x27;s provider can be the Codex bridge</text>
+<text x="1664.16" y="286" font-size="12.5">(your ChatGPT subscription)</text>
 </g>
 <g class="lg l7 future" data-n="7"><g class="lb"><circle cx="1645.16" cy="306" r="11" fill="#232F3E"></circle><text x="1645.16" y="310" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" style="fill:#fff">7</text></g>
 <text x="1664.16" y="310" font-size="12.5">On Render the same endpoints point at OpenAI - the app</text>

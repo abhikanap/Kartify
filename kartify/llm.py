@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-from kartify import codex_cli, config as C, tracking
+from kartify import codex_cli, config as C, embedded_mlflow, tracking
 from kartify.logging_setup import get_logger, preview
 
 log = get_logger("kartify.llm")
@@ -81,6 +81,8 @@ _LOCK = threading.Lock()
 
 def _gateway_ready() -> bool:
     if not C.MLFLOW_TRACKING_URI:
+        return False
+    if embedded_mlflow.status()["state"] != "off" and embedded_mlflow.gateway_status()["state"] != "ready":
         return False
     try:
         url = C.MLFLOW_TRACKING_URI.rstrip("/") + "/api/3.0/mlflow/gateway/endpoints/list"
@@ -181,6 +183,11 @@ class LLM:
                     except GuardrailBlocked:
                         raise
                     except LLMError as exc:
+                        if (call.mode == "gateway" and "URLError" in str(exc) and C.openai_key()
+                                and embedded_mlflow.status()["state"] != "off"):
+                            log.warning("AI Gateway not answering, calling the API directly: %s", preview(exc), extra=extra)
+                            reset_mode()                     # the local guard takes over for the rest of the turn
+                            call.mode, call.endpoint, call.gateway_caller = "openai", "", ""
                         transient = any(s in str(exc) for s in ("timed out", "HTTP 5", "URLError", "Connection", "exit -"))
                         if transient and attempt <= C.LLM_RETRIES:
                             log.warning("llm call=%s transient failure, retrying: %s", call.call_id, preview(exc), extra=extra)

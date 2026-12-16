@@ -29,6 +29,7 @@ COPY --chown=appuser kartify ./kartify
 COPY --chown=appuser ui ./ui
 COPY --chown=appuser scenarios ./scenarios
 COPY --chown=appuser policies ./policies
+COPY --chown=appuser skills ./skills
 COPY --chown=appuser data/kartify.db ./data/kartify.db
 COPY --chown=appuser README.md ./README.md
 COPY --chown=appuser docs ./docs

@@ -38,7 +38,7 @@ STAGES = [
      ["kartify/gateway.py", "kartify/agents.py (input_guard, guard)", "kartify/prompts.py (GUARDRAIL_*)"],
      ["injection-gateway", "failed-payment-charged", "angry-escalation", "high-value-approval"]),
     (6, "Deployment", "How do users reach it?",
-     "Streamlit app in Docker with its own MLflow (read-only UI at /mlflow/). Render free web service via render.yaml (OpenAI mode); locally the full stack with "
+     "Streamlit app in Docker with its own MLflow (read-only UI at /mlflow/). Render free web service via render.yaml, with MLflow's AI Gateway and guardrails inside; locally the full stack with "
      "MLflow + AI Gateway + Codex bridge; docker-compose for app + MLflow.",
      ["Same code, three model routes: gateway / codex / openai", "Health check /_stcore/health, non-root container"],
      ["Dockerfile", "render.yaml", "docker-compose.yml", "scripts/dev.sh"], []),
@@ -51,7 +51,7 @@ STAGES = [
     (8, "Continuous improvement", "How do we improve it?",
      "Failures become fixes and permanent tests: e.g. the scenario suite caught the input guardrail judging our own "
      "router instructions (false positive) → customer text moved to its own message, judge v2, router prompt v2.",
-     ["Prompt Registry versions per prompt; retriever v0 → v1 → v2 (MRR 0.67 → 0.76 → 0.93)",
+     ["The agent loads the `production` prompt from the Prompt Registry; golden-dataset evaluation before moving it (scripts/run_eval.sh); retriever v0 → v1 → v2 (MRR 0.67 → 0.76 → 0.93)",
       "Scenario suites logged per run so a change is accepted only if the pass rate holds"],
      ["kartify/prompts.py (register_all)", "kartify/policy_rag.py (versions)", "runs/scenarios/*.json"], ["sim-policy-curious"]),
 ]

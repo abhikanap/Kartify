@@ -167,9 +167,9 @@ step "Docs served as pages (/view/)" bash -c "curl -sf -o /dev/null http://127.0
 if [ $CHECKS = 1 ]; then
   if "$PY" -c "import playwright" 2>/dev/null && { [ -d "/Applications/Google Chrome.app" ] || command -v google-chrome >/dev/null; }; then
     if [ $ROUTE != offline ]; then
-      step "Browser check: 7 pages + a chat turn" "$PY" scripts/ui_check.py "http://127.0.0.1:$PORT" --chat --out runs/ui
+      step "Browser check: 8 pages + a chat turn" "$PY" scripts/ui_check.py "http://127.0.0.1:$PORT" --chat --out runs/ui
     else
-      step "Browser check: 7 pages" "$PY" scripts/ui_check.py "http://127.0.0.1:$PORT" --out runs/ui
+      step "Browser check: 8 pages" "$PY" scripts/ui_check.py "http://127.0.0.1:$PORT" --out runs/ui
     fi
     step "Deck check: every slide, desktop + phone" "$PY" deck/check_deck.py
   else skip "Browser checks" "needs playwright + Google Chrome"; fi
@@ -182,13 +182,17 @@ if [ $DOCKER = 1 ]; then
   docker_smoke() {
     docker build -q -t kartify-support:local . >/dev/null || return 1
     docker rm -f kartify-smoke >/dev/null 2>&1
-    docker run -d --name kartify-smoke -e PORT=10000 -e RENDER=true -e KARTIFY_EMBED_MLFLOW_DELAY=1 -p 10099:10000 --memory 512m kartify-support:local >/dev/null || return 1
+    docker run -d --name kartify-smoke -e PORT=10000 -e RENDER=true -e KARTIFY_EMBED_MLFLOW_DELAY=1 -e OPENAI_API_KEY=sk-smoke-test -p 10099:10000 --memory 512m kartify-support:local >/dev/null || return 1
     for _ in $(seq 1 60); do curl -sf http://127.0.0.1:10099/_stcore/health >/dev/null && break; sleep 2; done
     curl -sf -o /dev/null http://127.0.0.1:10099/view/langgraph_workflow.html || { docker logs kartify-smoke | tail; docker rm -f kartify-smoke; return 1; }
     for _ in $(seq 1 60); do curl -sf http://127.0.0.1:10099/mlflow/health >/dev/null && break; sleep 2; done
     curl -sf "http://127.0.0.1:10099/mlflow/ajax-api/2.0/mlflow/experiments/get?experiment_id=0" >/dev/null || { echo "MLflow did not start"; docker exec kartify-smoke sh -c 'tail -20 /tmp/kartify-runs/embedded-mlflow/server.log'; docker rm -f kartify-smoke; return 1; }
     [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' http://127.0.0.1:10099/mlflow/ajax-api/2.0/mlflow/experiments/create)" = 403 ] || { echo "/mlflow/ accepted a write"; docker rm -f kartify-smoke; return 1; }
-    echo "container healthy, /view/ ok, /mlflow/ ok (read-only), memory $(docker exec kartify-smoke sh -c 'grep -E "^anon " /sys/fs/cgroup/memory.stat' | awk '{printf "%d MB", $2/1048576}')"
+    for _ in $(seq 1 45); do curl -s http://127.0.0.1:10099/mlflow/ajax-api/3.0/mlflow/gateway/guardrails/list | grep -q kartify-output-safety && break; sleep 2; done
+    curl -s http://127.0.0.1:10099/mlflow/ajax-api/3.0/mlflow/gateway/guardrails/list | grep -q kartify-output-safety || { echo "AI Gateway was not configured"; docker logs kartify-smoke 2>&1 | tail; docker rm -f kartify-smoke; return 1; }
+    [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10099/mlflow/ajax-api/3.0/mlflow/gateway/secrets/list)" = 403 ] || { echo "/mlflow/ showed gateway secrets"; docker rm -f kartify-smoke; return 1; }
+    curl -s -X POST -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' http://127.0.0.1:10099/mcp | grep -q check_eligibility || { echo "/mcp did not answer"; docker rm -f kartify-smoke; return 1; }
+    echo "container healthy, /view/ ok, /mlflow/ ok (read-only), AI Gateway + guardrails ok, /mcp ok, memory $(docker exec kartify-smoke sh -c 'grep -E "^anon " /sys/fs/cgroup/memory.stat' | awk '{printf "%d MB", $2/1048576}')"
     docker rm -f kartify-smoke >/dev/null
   }
   step "Docker image (Render) smoke test, 512 MB" docker_smoke

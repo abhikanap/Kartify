@@ -144,7 +144,7 @@ def input_guard(query: str, order_id: str, customer_id: str, pending: dict | Non
 def route(llm: LLM, query: str, order_id: str, history: list, pending: dict | None, slots: dict, sink, run_id) -> dict:
     hint = (f"\n  (the assistant's last message asked the customer to confirm a {ACTION_LABEL[pending['action']]})"
             if pending else "")
-    call = llm.call("router", "router", "classify", P.ROUTER.format(order_id=order_id, pending_hint=hint,
+    call = llm.call("router", "router", "classify", P.get("kartify-router").format(order_id=order_id, pending_hint=hint,
                     history=format_history(history)), P.ROUTER_SCHEMA, "router", sink, run_id, user_text=query)
     r = dict(call.parsed)
     # Slot memory: keep what the customer told us earlier when this message does not say it again.
@@ -192,19 +192,19 @@ def action_rule(decision: dict | None, intent: str, router: dict, case_id: str |
 
 
 def respond(llm: LLM, ev: Evidence, query: str, history: list, rule: str, sink, run_id, mood: str = "calm") -> dict:
-    prompt = P.RESPONDER.format(mood=mood, facts=ev.facts_text(), decision=ev.decision_text(), clauses=ev.clauses_text(),
+    prompt = P.get("kartify-responder").format(mood=mood, facts=ev.facts_text(), decision=ev.decision_text(), clauses=ev.clauses_text(),
                                 requests=ev.requests_text() + ev.case_text(), action_rule=rule, history=format_history(history), query=query)
     return dict(llm.call("responder", "responder", "draft", prompt, P.RESPONDER_SCHEMA, "responder", sink, run_id).parsed)
 
 
 def critique(llm: LLM, ev: Evidence, query: str, reply: str, n: int, sink, run_id) -> dict:
-    prompt = P.CRITIC.format(facts=ev.facts_text() + "\n" + ev.requests_text() + ev.case_text(), decision=ev.decision_text(),
+    prompt = P.get("kartify-critic").format(facts=ev.facts_text() + "\n" + ev.requests_text() + ev.case_text(), decision=ev.decision_text(),
                              clauses=ev.clauses_text(), query=query, reply=reply)
     return dict(llm.call("critic", f"critique#{n}", "verify", prompt, P.CRITIC_SCHEMA, "critic", sink, run_id).parsed)
 
 
 def revise(llm: LLM, ev: Evidence, query: str, reply: str, issues: list[str], rule: str, n: int, sink, run_id) -> dict:
-    prompt = P.REVISER.format(facts=ev.facts_text() + "\n" + ev.requests_text() + ev.case_text(), decision=ev.decision_text(),
+    prompt = P.get("kartify-reviser").format(facts=ev.facts_text() + "\n" + ev.requests_text() + ev.case_text(), decision=ev.decision_text(),
                               clauses=ev.clauses_text(), query=query,
                               reply=reply, issues="\n".join(f"- {i}" for i in issues), action_rule=rule)
     return dict(llm.call("responder", f"revise#{n}", "revise", prompt, P.REVISER_SCHEMA, "reviser", sink, run_id).parsed)
@@ -269,7 +269,7 @@ def score(crit: dict, det_issues: list[str]) -> float:
 
 # ── guard + conversation monitor ──────────────────────────────────────────────────────────────────────────────
 def guard(llm: LLM, reply: str, query: str, history: list, sink, run_id) -> dict:
-    prompt = P.GUARD.format(history=format_history(history), query=query, reply=reply)
+    prompt = P.get("kartify-guard").format(history=format_history(history), query=query, reply=reply)
     return dict(llm.call("critic", "guard", "safety", prompt, P.GUARD_SCHEMA, "guard", sink, run_id).parsed)
 
 
@@ -280,7 +280,7 @@ def repeating(reply: str, history: list) -> bool:
 
 # ── case writer (LLM) + actions (tools) ───────────────────────────────────────────────────────────────────────
 def write_case(llm: LLM, facts: list[dict], why: str, query: str, history: list, sink, run_id) -> dict:
-    prompt = P.CASE_WRITER.format(facts="\n".join(f"[{f['id']}] {f['text']}" for f in facts) or "(none)", why=why,
+    prompt = P.get("kartify-case-writer").format(facts="\n".join(f"[{f['id']}] {f['text']}" for f in facts) or "(none)", why=why,
                                   history=format_history(history, 10), query=query)
     return dict(llm.call("critic", "case_writer", "handover", prompt, P.CASE_SCHEMA, "case", sink, run_id).parsed)
 

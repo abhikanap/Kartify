@@ -14,7 +14,7 @@ LIFE = [
     Stage(2, "Think & act", "Stage 3", "LangGraph: router → specialists → responder; actions only after the customer says yes."),
     Stage(3, "Evaluation", "Stage 4", "Critic + verifier on every draft, Critique Loop, assessments on every trace."),
     Stage(4, "Safety & guardrails", "Stage 5", "MLflow AI Gateway: endpoints per role, BEFORE/AFTER guardrail judges, budget."),
-    Stage(5, "Deployment", "Stage 6", "Docker → Render (OpenAI route); locally the Codex bridge serves the gateway."),
+    Stage(5, "Deployment", "Stage 6", "Docker → Render (the gateway calls OpenAI); locally the gateway uses your API key or the Codex bridge."),
     Stage(6, "Monitoring", "Stage 7", "MLflow traces, session runs, gateway traces, support desk, customer feedback."),
     Stage(7, "Continuous improvement", "Stage 8", "LangWatch scenarios + Prompt Registry versions close the loop."),
 ]
@@ -38,7 +38,7 @@ SYSTEM = Spec(
     nodes=[
         Node("cust", "user", "Customer", sub="chat UI", x=0.0, y=0.6, stage=0),
         Node("spec", "users", "Support specialist", sub="Support desk", x=0.0, y=3.1, stage=6),
-        card("ui", "Streamlit pages", ["chat · simulator · desk", "policies · observability", "lifecycle"], 1.25, 0.6, OR, w=1.55, stage=1),
+        card("ui", "Streamlit pages", ["chat · simulator · desk", "policies · observability", "MLflow lab · lifecycle"], 1.25, 0.6, OR, w=1.55, stage=1),
         card("graph", "LangGraph workflow", ["input guard → router", "specialists → responder", "critique ⇄ revise → guard", "action · escalate"], 3.05, 0.6, VI, w=1.75, stage=2),
         card("tools", "Specialist tools (code)", ["order facts (date maths)", "refund engine · RR/SD/WR/PC", "policy BM25 retriever"], 3.05, 1.85, GR, w=1.75, stage=1),
         Node("orders", "generic-db", "Orders (SQLite)", sub="read-only · own orders", x=2.6, y=3.1, stage=0),
@@ -56,7 +56,7 @@ SYSTEM = Spec(
         Flow(3, "graph", "tools", "The router's plan calls specialist tools: facts, policy decision, policy clauses", packet="plan", stage=1, sp="b", dp="t"),
         Flow(4, "tools", "orders", "Order lookup is scoped to the signed-in customer in the SQL itself", packet="SQL", stage=1, sp="b", dp="t", so=-40),
         Flow(5, "graph", "gw", "Router, responder, critic and reviser call named gateway endpoints (OpenAI format)", packet="prompt", stage=4, so=-12, do=-12),
-        Flow(6, "gw", "bridge", "Locally the gateway's provider is the Codex bridge (your ChatGPT subscription)", packet="codex exec", stage=5, so=-14),
+        Flow(6, "gw", "bridge", "Locally the gateway's provider can be the Codex bridge (your ChatGPT subscription)", packet="codex exec", stage=5, so=-14),
         Flow(7, "gw", "openai", "On Render the same endpoints point at OpenAI - the app code does not change", packet="API", stage=5, dashed=True, so=14, sp="r", dp="l", via=7.2),
         Flow(8, "tools", "ops", "After the customer says yes, the action tool writes the return request or case", packet="request", stage=2, sp="b", dp="t", so=40),
         Flow(9, "graph", "track", "Every turn is an MLflow trace (node, LLM, tool, retriever spans) with quality assessments", packet="trace", stage=3, sp="r", dp="l", via=4.5, so=14, do=-14),

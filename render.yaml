@@ -15,7 +15,7 @@ services:
     autoDeployTrigger: commit
     envVars:
       - key: KARTIFY_LLM_MODE
-        value: openai                       # or "gateway" with your own MLflow server and its AI Gateway
+        value: auto                         # the built-in AI Gateway once it is up, the API directly until then
       - key: OPENAI_API_KEY
         sync: false                         # Render asks for it at creation; stored as a secret
       - key: OPENAI_API_BASE
@@ -26,4 +26,6 @@ services:
         value: "off"                        # LangWatch + litellm need ~330 MB more than the free 512 MB; history still shows
       - key: KARTIFY_EMBED_MLFLOW
         value: "on"                         # MLflow runs inside this service; its UI is read-only at /mlflow/
+      - key: KARTIFY_EMBED_GATEWAY
+        value: "on"                         # chat goes through MLflow's AI Gateway + guardrails; "off" = faster answers
       # To use your own MLflow server instead, add MLFLOW_TRACKING_URI in the dashboard. It takes priority.

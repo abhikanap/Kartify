@@ -128,6 +128,10 @@ def sidebar_status():
             st.caption("ChatGPT subscription via `codex exec` · local LLM guard")
         elif m == "openai":
             st.caption(f"{C.OPENAI_MODEL} · local LLM guard")
+            gw = embedded_mlflow.gateway_status()["state"]
+            if gw != "off":
+                st.caption("🛰️ AI Gateway unavailable: calling the API directly" if gw == "failed" else
+                           "🛰️ AI Gateway is starting… chat switches to it by itself")
             state = openai_check()
             (st.error if state in ("no_key", "rejected") else st.caption)(OPENAI_STATES[state])
         else:
