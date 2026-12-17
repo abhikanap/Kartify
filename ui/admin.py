@@ -1,14 +1,13 @@
 """🛠️ Admin: choose the workflow pattern, run A/B, canary and shadow tests, compare and evaluate patterns, tune with Optuna.
 
 What changes here changes the app for everyone: new chat sessions use the default pattern or their A/B arm, shadow
-patterns run after each answer, and chats can show side-by-side comparisons. With KARTIFY_ADMIN_PASSWORD set the page
-asks for it; without one it is open locally and read-only on Render.
+patterns run after each answer, and chats can show side-by-side comparisons. The page is shown only when the browser's
+localStorage has is_kartify_admin=true (ui/admin_flag.py); with KARTIFY_ADMIN_PASSWORD set, its controls also need the password.
 """
 from __future__ import annotations
 
 import hmac
 import json
-import os
 import time
 
 import altair as alt
@@ -16,6 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from kartify import config as C, experiments as X, history, llm, patterns
+from ui import admin_flag
 from ui.common import chip, esc, page_header, sidebar_status
 from ui.workflows import card, diff_html, pattern_label, pname, similarity
 
@@ -26,7 +26,11 @@ ROLES = {"primary": "answered customers", "ab": "A/B arms", "compare": "in-chat 
 
 
 def _gate() -> bool:
+    """True when the controls can be changed: the Admin view is on in this browser (localStorage is_kartify_admin=true)
+    and, if KARTIFY_ADMIN_PASSWORD is set, the password was entered in this session."""
     ss = st.session_state
+    if not admin_flag.is_admin():
+        return False
     if C.ADMIN_PASSWORD:
         if ss.get("admin_ok"):
             return True
@@ -37,11 +41,16 @@ def _gate() -> bool:
                 st.rerun()
         st.info("🔒 Read-only until you enter the admin password (KARTIFY_ADMIN_PASSWORD).")
         return False
-    if os.getenv("RENDER"):
-        st.info("🔒 Read-only on this deployment, so visitors cannot change how the app behaves. Set "
-                "`KARTIFY_ADMIN_PASSWORD` in Render's environment to unlock the controls.")
-        return False
     return True
+
+
+def _admin_off(state: bool | None):
+    if state is None:
+        st.caption("⏳ Checking this browser's admin setting…")
+        return
+    st.info("🛠️ The Admin view is off in this browser (the default). To switch it on, open the browser console on this "
+            "page and run the line below, or add `?admin=on` to the address. `?admin=off` or `removeItem` hides it again.")
+    st.code(f"localStorage.setItem('{admin_flag.KEY}', 'true')", language="javascript")
 
 
 def _fmt_p(p: float | None) -> str:
@@ -51,6 +60,9 @@ def _fmt_p(p: float | None) -> str:
 def page():
     page_header("Admin · workflows & experiments", "Default pattern · A/B and canary tests · shadow tests · comparisons · Optuna")
     sidebar_status()
+    if not admin_flag.is_admin():
+        _admin_off(st.session_state.get("is_admin"))
+        return
     X.ensure_published()
     edit = _gate()
     t1, t2, t3, t4, t5 = st.tabs(["🧩 Workflows", "🧪 A/B testing", "👥 Shadow testing", "📊 Compare & evaluate", "🎯 Optuna"])
