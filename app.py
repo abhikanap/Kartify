@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent
 DOCS = (ROOT / "docs").resolve()
 ALLOWED = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".drawio": "application/xml"}
 PAGES = [("langgraph_workflow.html", "🔀 LangGraph workflow", "Every node, edge, state key, prompt, schema and package, with real replays"),
+         ("patterns/index.html", "🧩 Workflow patterns", "Ten patterns compared on every question; a page per pattern with replays"),
          ("architecture/index.html", "🏗️ Architecture", "Four live diagrams; play a flow, build the system up stage by stage"),
          ("Kartify_Agentic_Lifecycle_Presentation.html", "🎞️ Presentation", "31 slides through the 8 lifecycle stages")]
 

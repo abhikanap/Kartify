@@ -259,6 +259,34 @@ Patterns other than the critique loop run in the graph's `compose` node ([`karti
 | Voyager skill library | Learning (lifelong) | verified replies become skills (template + checklist); retrieved and applied | 2-3 |
 | Skill builder (SOP) | Learning (procedural) | builds a step-by-step procedure per intent and decision, then follows it | 2-3 |
 
+### Learn each pattern: [`docs/patterns/`](docs/patterns/index.html)
+
+Every pattern has its own page, built from real runs on every golden question
+([`docs/patterns/index.html`](docs/patterns/index.html) compares them all). A pattern page has:
+
+- the idea, where it comes from (paper) and how Kartify runs it, step by step;
+- an interactive flow: click a node for what it does, its prompt and what it did in the selected run;
+- **replays** of every run with filters (question, intent, passed or failed, cold or warm memory, text in the reply).
+  The dot moves through the flow as the steps happened. Each step shows its detail: the thought graph (graph of
+  thoughts), the expert views, the debate positions, the research brief, the lessons, skills and SOPs;
+- every graded draft with its scores and issues, every model call with its prompt and response, and the same question
+  answered by the critique loop and single pass for comparison;
+- a results table, what the learning patterns stored in memory, a field guide (strengths, weaknesses, when to use,
+  failures seen in the runs, production tips, exercises), the settings and Optuna search space, the published A/B,
+  shadow and judge results, the code, and the prompts and JSON schemas.
+
+The questions the graph answers before `compose` (another customer's order, an injection, an angry customer handed to
+a human) are listed too: no pattern runs for them. Open the pages in the app under **Docs → 🧩 Workflow patterns**,
+at `/view/patterns/index.html`, or from each pattern card in Admin. Rebuild them with:
+
+```bash
+.venv/bin/python docs/capture_pattern_atlas.py   # real runs, needs a model (~25 min); writes docs/patterns/atlas.json
+.venv/bin/python docs/build_pattern_docs.py      # the pages, no model needed
+```
+
+The build fails if a pattern records a step that has no node in its diagram
+([`docs/pattern_specs.py`](docs/pattern_specs.py)), so the diagrams stay in step with the code.
+
 ### Showing the Admin page
 
 The Admin page is off by default. It appears in the sidebar when the browser's localStorage has `is_kartify_admin`
@@ -365,7 +393,8 @@ policies/               the policy library (original, CC BY 4.0)
 scenarios/              catalog.py (17 scenarios) · runner.py · results.py · seed.py (published runs → MLflow) · published/
 experiments/published/  published A/B experiments, workflow runs, learned skills, Optuna journal
 tests/                  offline tests                       scripts/            run_all, run_scenarios, dev.sh, ui_check
-docs/                   generated: workflow page, architecture (+ SVG/draw.io), presentation; their builders
+docs/                   generated: workflow page, pattern pages (patterns/), architecture (+ SVG/draw.io),
+                        presentation; their builders
 deck/                   presentation source + builder + checker          tools/  vendored deck shell + motion layer
 data/kartify.db         the course's order dataset (100 orders, 20 customers)
 legacy/                 the earlier single-file version, kept for comparison

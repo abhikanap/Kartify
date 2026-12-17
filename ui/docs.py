@@ -11,6 +11,7 @@ are made to scroll within the frame. Deep link: /docs?doc=workflow | architectur
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -29,6 +30,10 @@ HTML_DOCS = {
     "architecture": {"title": "Architecture", "icon": "🏗️", "path": DOCS_DIR / "architecture" / "index.html", "height": 1250,
                      "desc": "Four live diagrams with numbered flows; play a flow, build the system up stage by stage.",
                      "build": "python <skill>/scripts/build_arch.py docs/arch_specs.py --out docs/architecture"},
+    "patterns": {"title": "Workflow patterns", "icon": "🧩", "path": DOCS_DIR / "patterns" / "index.html", "height": 1500,
+                 "desc": "Ten workflow patterns compared on every golden question, with a page per pattern: flow, replays, "
+                         "filters, prompts, code and experiments.",
+                 "build": ".venv/bin/python docs/build_pattern_docs.py"},
     "deck": {"title": "Presentation", "icon": "🎞️", "path": DOCS_DIR / "Kartify_Agentic_Lifecycle_Presentation.html", "height": 780,
              "desc": "31 slides through the 8 lifecycle stages with the real run numbers. Click inside, then use ← → keys.",
              "build": ".venv/bin/python deck/build_deck.py"},
@@ -46,7 +51,11 @@ FRAME_JS = """<script>
     const href = a.getAttribute('href') || '';
     if (href.startsWith('#') && href.length > 1) { const t = document.getElementById(href.slice(1));
       if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
-    if (a.dataset.kdoc) { e.preventDefault(); toast('Open the “' + a.dataset.kdoc + '” tab of the 📖 Docs page (or Agentic lifecycle) in the app'); }
+    if (a.dataset.kdoc) { e.preventDefault(); toast('Open the “' + a.dataset.kdoc + '” tab of the 📖 Docs page (or Agentic lifecycle) in the app'); return; }
+    // links made at runtime (heatmap cells, pattern pages): relative .html links cannot load inside this frame
+    if (/^[\\w./-]+\\.html(#.*)?$/.test(href) && !/^https?:/.test(href)) { e.preventDefault();
+      if (window.__KDOC_BASE) window.open(window.__KDOC_BASE + href, '_blank', 'noopener');
+      else toast('Start the app with app.py to open linked pages, or pick the page in the Docs page'); }
   }, true);
   function toast(msg){ let t = document.getElementById('kd-toast'); if(!t){ t = document.createElement('div'); t.id='kd-toast';
     t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ea580c;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;z-index:99999;box-shadow:0 8px 30px rgba(0,0,0,.35)';
@@ -82,8 +91,27 @@ def _prepared(path_str: str, mtime: float, route: str = "") -> str:
 
     raw = re.sub(r'href="((?:\.\./)?[\w/.-]+\.html)"', relink, raw)
     # srcdoc frames may not rewrite history (the deck keeps #slide-N in the URL): make those calls harmless.
-    raw = re.sub(r"<head>", "<head>" + HISTORY_SHIM, raw, count=1)
+    base = ""
+    if route:                                                # where relative links of this document live as real pages
+        rel_dir = Path(path_str).resolve().parent.relative_to(DOCS_DIR.resolve()).as_posix()
+        base = f"{route}/" + ("" if rel_dir == "." else rel_dir + "/")
+    raw = re.sub(r"<head>", "<head>" + HISTORY_SHIM + f"<script>window.__KDOC_BASE={json.dumps(base)};</script>", raw, count=1)
     return raw.replace("</body>", FRAME_JS + "</body>", 1) if "</body>" in raw else raw + FRAME_JS
+
+
+def pattern_docs():
+    """The pattern index, or one pattern's page (?p=<pattern id> deep-links to it)."""
+    from kartify import patterns
+    opts = ["index"] + patterns.ORDER
+    want = st.query_params.get("p", "index")
+    pick = st.selectbox("Page", opts, index=opts.index(want) if want in opts else 0, key="pattern-doc",
+                        format_func=lambda k: "🧩 All patterns compared" if k == "index" else patterns.PATTERNS[k].name)
+    if st.query_params.get("p") != pick:
+        st.query_params["p"] = pick
+    path = DOCS_DIR / "patterns" / f"{pick}.html"
+    HTML_DOCS["_pattern"] = {**HTML_DOCS["patterns"], "path": path,
+                             "title": "Workflow patterns" if pick == "index" else patterns.PATTERNS[pick].name}
+    embed("_pattern")
 
 
 def embed(key: str, height: int | None = None, show_meta: bool = True):
@@ -132,7 +160,7 @@ def markdown_doc(path: Path):
     st.markdown(text)
 
 
-TABS = [("workflow", "🔀 LangGraph workflow"), ("architecture", "🏗️ Architecture"), ("diagrams", "🖼️ Diagrams"),
+TABS = [("workflow", "🔀 LangGraph workflow"), ("patterns", "🧩 Workflow patterns"), ("architecture", "🏗️ Architecture"), ("diagrams", "🖼️ Diagrams"),
         ("deck", "🎞️ Presentation"), ("readme", "📄 README"), ("policies", "📜 Policy licence")]
 
 
@@ -141,7 +169,7 @@ def page():
     sidebar_status()
     if DOCS_ROUTE:
         st.markdown(f"Every document is also a real page of this app: [{DOCS_ROUTE}/]({DOCS_ROUTE}/) "
-                    + " · ".join(f"[{d['icon']} {d['title']}]({view_url(k)})" for k, d in HTML_DOCS.items()))
+                    + " · ".join(f"[{d['icon']} {d['title']}]({view_url(k)})" for k, d in HTML_DOCS.items() if not k.startswith("_")))
     keys = [k for k, _ in TABS]
     wanted = st.query_params.get("doc", "workflow")
     choice = st.segmented_control("Document", keys, default=wanted if wanted in keys else "workflow",
@@ -149,7 +177,9 @@ def page():
     choice = choice or "workflow"
     if st.query_params.get("doc") != choice:
         st.query_params["doc"] = choice
-    if choice in HTML_DOCS:
+    if choice == "patterns":
+        pattern_docs()
+    elif choice in HTML_DOCS:
         embed(choice)
     elif choice == "diagrams":
         diagrams()
@@ -159,7 +189,7 @@ def page():
         markdown_doc(C.POLICY_DIR / "README.md")
     with st.expander("How these documents are produced"):
         rows = "".join(f"<tr><td>{d['icon']} {esc(d['title'])}</td><td><code>{esc(d['path'].relative_to(C.ROOT))}</code></td>"
-                       f"<td><code>{esc(d['build'])}</code></td></tr>" for d in HTML_DOCS.values())
+                       f"<td><code>{esc(d['build'])}</code></td></tr>" for k, d in HTML_DOCS.items() if not k.startswith("_"))
         st.markdown(f"<table><tr><th>Document</th><th>File</th><th>Rebuild</th></tr>{rows}</table>", unsafe_allow_html=True)
         st.markdown(" ".join(chip(x, "green") for x in ["graph verified against the compiled LangGraph",
                                                         "state keys verified against TurnState", "replays = real turn records",

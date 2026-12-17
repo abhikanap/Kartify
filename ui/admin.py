@@ -7,6 +7,7 @@ localStorage has is_kartify_admin=true (ui/admin_flag.py); with KARTIFY_ADMIN_PA
 from __future__ import annotations
 
 import hmac
+import os
 import json
 import time
 
@@ -51,6 +52,12 @@ def _admin_off(state: bool | None):
     st.info("🛠️ The Admin view is off in this browser (the default). To switch it on, open the browser console on this "
             "page and run the line below, or add `?admin=on` to the address. `?admin=off` or `removeItem` hides it again.")
     st.code(f"localStorage.setItem('{admin_flag.KEY}', 'true')", language="javascript")
+
+
+def _learn_url(pid: str) -> str:
+    """The pattern's page (docs/patterns/<id>.html): a real page under /view with app.py, else the Docs page."""
+    route = os.getenv("KARTIFY_DOCS_ROUTE", "")
+    return f"{route}/patterns/{pid}.html" if route else f"/docs?doc=patterns&p={pid}"
 
 
 def _fmt_p(p: float | None) -> str:
@@ -131,6 +138,7 @@ def workflows_tab(edit: bool):
                                f"{(b['quality'] or 0):.2f} · p50 {b['latency_p50']:.1f}s · {b['llm_calls']:.1f} calls · "
                                f"${b['cost_per_turn'] * 1000:.2f}/1k turns")
                 st.caption(f"Best for: {p.best_for}")
+                st.markdown(f"[📖 Learn this pattern: flow, real replays, prompts, code]({_learn_url(pid)})")
 
     st.markdown("##### What the learning patterns have learned")
     mem = patterns.memories(limit=500)
