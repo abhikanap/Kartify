@@ -289,18 +289,21 @@ The build fails if a pattern records a step that has no node in its diagram
 
 ### Showing the Admin page
 
-The Admin page is off by default. It appears in the sidebar when the browser's localStorage has `is_kartify_admin`
-set to `true` ([`ui/admin_flag.py`](ui/admin_flag.py)):
+The Admin page is off by default. On a browser's first visit the app creates the localStorage key
+`is_kartify_admin` with the value `false`, so you can see it in DevTools → Application → Local Storage. Change it to
+`true` and the Admin page appears in the sidebar ([`ui/admin_flag.py`](ui/admin_flag.py)):
 
 ```javascript
-localStorage.setItem('is_kartify_admin', 'true')   // in the browser console on any Kartify page: Admin appears
-localStorage.removeItem('is_kartify_admin')        // hides it again (so does 'false')
+localStorage.setItem('is_kartify_admin', 'true')    // in the browser console on any Kartify page: Admin appears
+localStorage.setItem('is_kartify_admin', 'false')   // hides it again
 ```
 
 No reload is needed: a small Streamlit component (custom components v2) reads the key in the browser and checks it every
-1.5 seconds, also picking up changes from other tabs. Adding `?admin=on` or `?admin=off` to any page address sets or
-clears the key for you, which is handy on a phone. While the view is off, `/admin` explains how to switch it on.
-The key is per browser and only shows or hides the page. With `KARTIFY_ADMIN_PASSWORD` set, the controls also need the
+1.5 seconds, also picking up changes from other tabs. Adding `?admin=on` or `?admin=off` to any page address sets the
+key to `true` or `false` for you, which is handy on a phone. While the view is off, `/admin` explains how to switch it on.
+The same switch decides what the chat shows: only admins see the workflow, the A/B arm, the "compare with" option,
+the side-by-side comparisons and the shadow-test notes; normal users see just the conversation. The key is per
+browser and only shows or hides these. With `KARTIFY_ADMIN_PASSWORD` set, the controls also need the
 password.
 
 **Admin → 🧩 Workflows.** Pick the default pattern for new chats and each pattern's settings; see each pattern's flow,
@@ -324,8 +327,8 @@ evidence, with no side effects (no tickets, no requests). The tab shows win / ti
 customer got, quality, latency and cost deltas, pass/fail flips, a word diff, and an LLM pairwise judge that asks in
 both orders to cancel position bias.
 
-**Customer chat → ⚖️ Compare with.** Pick patterns when you start a chat (or in the sidebar): every question is also
-answered by them, side by side, with scores, latency, cost, their steps and a diff. "👍 This one is best" feeds the
+**Customer chat → ⚖️ Compare with (admins only).** With the Admin view on, pick patterns when you start a chat (or in
+the sidebar): every question is also answered by them, side by side, with scores, latency, cost, their steps and a diff. "👍 This one is best" feeds the
 Elo ratings on **Admin → 📊 Compare & evaluate**, next to a leaderboard, a quality-vs-cost chart with the Pareto
 front, and a pass-rate heatmap by intent. That tab also runs an offline comparison on golden questions.
 

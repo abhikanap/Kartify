@@ -1,8 +1,10 @@
 """The Admin view switch: the browser's localStorage key `is_kartify_admin`.
 
-    localStorage.setItem('is_kartify_admin', 'true')    in the browser console: the Admin page appears
-    localStorage.removeItem('is_kartify_admin')         (or 'false'): it goes away again (the default)
-    ?admin=on / ?admin=off                              on any page URL: sets or clears the key for you (handy on a phone)
+    is_kartify_admin = false                            created by the app on a browser's first visit (Admin hidden)
+    localStorage.setItem('is_kartify_admin', 'true')    in the browser console, or edit the value in DevTools →
+                                                        Application → Local Storage: the Admin page appears
+    localStorage.setItem('is_kartify_admin', 'false')   hides it again
+    ?admin=on / ?admin=off                              on any page URL: sets the key to true / false (handy on a phone)
 
 Streamlit runs in Python on the server, so a small JS component (Streamlit custom components v2) reads the key in the
 browser and sends it back as component state. It also watches the key, so a change in the console or another tab is
@@ -28,9 +30,10 @@ export default function (component) {
       return v !== null && ["true", "1", "yes", "on"].includes(String(v).trim().replace(/^"|"$/g, "").toLowerCase());
     } catch (e) { return false; }                       // storage blocked (private mode, policies): Admin stays off
   };
-  if (data && typeof data.set === "boolean") {          // ?admin=on|off asked Python to change the key
-    try { data.set ? window.localStorage.setItem(KEY, "true") : window.localStorage.removeItem(KEY); } catch (e) {}
-  }
+  try {
+    if (data && typeof data.set === "boolean") window.localStorage.setItem(KEY, data.set ? "true" : "false");  // ?admin=on|off
+    else if (window.localStorage.getItem(KEY) === null) window.localStorage.setItem(KEY, "false");  // visible, off by default
+  } catch (e) {}
   let known = data ? data.known : null;                // what the server already has: send only real changes
   const report = () => { const v = read(); if (v !== known) { known = v; setStateValue("admin", v); } };
   report();
