@@ -49,8 +49,9 @@ def _admin_off(state: bool | None):
     if state is None:
         st.caption("⏳ Checking this browser's admin setting…")
         return
-    st.info("🛠️ The Admin view is off in this browser (the default). To switch it on, open the browser console on this "
-            "page and run the line below, or add `?admin=on` to the address. `?admin=off` or `removeItem` hides it again.")
+    st.info(f"🛠️ The Admin view is off in this browser (the default: localStorage `{admin_flag.KEY}` = `false`). To "
+            "switch it on, set it to `true`: run the line below in the browser console, edit the value in DevTools → "
+            "Application → Local Storage, or add `?admin=on` to the address. `?admin=off` sets it back to `false`.")
     st.code(f"localStorage.setItem('{admin_flag.KEY}', 'true')", language="javascript")
 
 

@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from kartify import config as C, experiments, history, patterns, store, tracking
 from kartify.graph import Session, composed, run_alternatives, run_turn, shadow_in_background
 from kartify.logging_setup import preview
+from ui import admin_flag
 from ui.common import (NODE_COLOR, OUTCOME, STATUS_ICON, chip, clause_popover, esc, page_header,
                        sidebar_status)
 from ui.workflows import comparison, pattern_label, pname
@@ -105,12 +106,14 @@ def replay(session_id: str, show: bool):
             st.markdown(t["query"])
         with st.chat_message("assistant", avatar="🛒"):
             st.markdown(t["response"])
-            st.caption(f"{OUTCOME.get(t['outcome'], ('•', t['outcome']))[1]} · {pname(t['pattern'] or 'critique_loop')} · "
-                       f"{t['created_at'][:16].replace('T', ' ')} UTC")
+            st.caption(f"{OUTCOME.get(t['outcome'], ('•', t['outcome']))[1]} · "
+                       + (f"{pname(t['pattern'] or 'critique_loop')} · " if admin_flag.is_admin() else "")
+                       + f"{t['created_at'][:16].replace('T', ' ')} UTC")
             if show:
                 render_explain(t["record"], t["result"], f"replay-{session_id}-{t['turn_index']}")
-            comparison(experiments.turn_runs(session_id, t["turn_index"]), f"replay-{session_id}-{t['turn_index']}",
-                       allow_prefer=False)
+            if admin_flag.is_admin():
+                comparison(experiments.turn_runs(session_id, t["turn_index"]), f"replay-{session_id}-{t['turn_index']}",
+                           allow_prefer=False)
 
 
 def render_explain(rec: dict, res: dict, key: str):
@@ -223,9 +226,12 @@ def page():
                 a, b = st.columns(2)
                 a.metric("Turns", len(s.turns)); b.metric("Model calls", calls)
                 a.metric("Time", f"{secs:.0f}s"); b.metric("Revisions", sum(t.get("revisions", 0) or 0 for t in s.results))
-            st.markdown(f"**Workflow** {chip(pname(s.pattern), 'violet')}" + (chip(f'A/B arm {s.arm}', 'blue') if s.arm else ""),
-                        unsafe_allow_html=True, help=s.assigned_why)
-            if experiments.settings()["compare_in_chat"]:
+            if admin_flag.is_admin():           # workflows, A/B arms and comparisons are for admins only
+                st.markdown(f"**Workflow** {chip(pname(s.pattern), 'violet')}" + (chip(f'A/B arm {s.arm}', 'blue') if s.arm else ""),
+                            unsafe_allow_html=True, help=s.assigned_why)
+            else:
+                s.compare = []
+            if admin_flag.is_admin() and experiments.settings()["compare_in_chat"]:
                 others = [p for p in patterns.ORDER if p != s.pattern]
                 s.compare = st.multiselect("⚖️ Compare with", others, default=[p for p in s.compare if p in others],
                                            format_func=pname, key=f"cmp-{s.session_id}",
@@ -263,13 +269,13 @@ def page():
         ss.k_pick_cust = cust
         stt = experiments.settings()
         exp = experiments.running_experiment()
-        if exp:
+        if exp and admin_flag.is_admin():
             st.info(f"🧪 A/B test **{exp['name']}** is running: new chats get **{pname(exp['control'])}** (A) or "
                     f"**{pname(exp['treatment'])}** (B), {experiments.treatment_share(exp):.0f}% to B. Set in Admin.")
-        else:
+        elif admin_flag.is_admin():
             st.caption(f"Workflow for new chats: **{pname(stt['default_pattern'])}** (set in Admin).")
         compare = []
-        if stt["compare_in_chat"]:
+        if stt["compare_in_chat"] and admin_flag.is_admin():          # admins only (localStorage is_kartify_admin)
             compare = st.multiselect("⚖️ Also run these workflows on every question, to compare (optional)",
                                      patterns.ORDER, format_func=pattern_label, key="start-compare")
         if st.button(f"💬 Start chat about {order}", type="primary", width="stretch"):
@@ -301,8 +307,9 @@ def page():
                             clause_popover(cid)
                 if show:
                     render_explain(rec, res, f"{s.session_id}-{m['turn']}")
-                comparison(experiments.turn_runs(s.session_id, m["turn"]), f"{s.session_id}-{m['turn']}")
-                if m.get("shadow"):
+                if admin_flag.is_admin():
+                    comparison(experiments.turn_runs(s.session_id, m["turn"]), f"{s.session_id}-{m['turn']}")
+                if m.get("shadow") and admin_flag.is_admin():
                     st.caption(f"👥 Shadow test running in the background: {', '.join(pname(p) for p in m['shadow'])} "
                                "(results on the Admin page).")
                 fb = st.feedback("thumbs", key=f"fb-{s.session_id}-{m['turn']}")
@@ -347,7 +354,7 @@ def page():
             live.update(label=f"{icon} {label} · {trace.duration_s:.1f}s", state="error" if trace.outcome == "error" else "complete",
                         expanded=False)
         idx = len(s.turns) - 1
-        if s.compare and composed(s.results[idx]):
+        if s.compare and admin_flag.is_admin() and composed(s.results[idx]):
             with st.status(f"⚖️ Comparing {len(s.compare)} more workflow(s) on the same evidence…", expanded=True) as cmp:
                 run_alternatives(s, idx, s.compare, "compare",
                                  on_done=lambda pid, out: cmp.write(f"{'✅' if out['crit'].get('passed') else '❌'} **{pname(pid)}** · "
