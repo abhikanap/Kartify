@@ -70,7 +70,8 @@ NODES = {
         purpose="Every workflow pattern except the critique loop (single pass, self-consistency, researcher→writer→critic, "
                 "expert ensemble, debate, graph of thoughts, Reflexion, Voyager skill library, skill builder). The session's "
                 "pattern comes from the Admin page's default or its A/B arm. It composes the reply from the SAME evidence "
-                "pack and is graded by the SAME critic + code verifier, then joins the same guard.",
+                "pack and is graded by the SAME critic + code verifier, then joins the same guard. Each pattern has its own "
+                "page with replays on every golden question: docs/patterns/<pattern>.html.",
         reads=["pattern", "evidence", "rule", "history", "query", "routing", "intent"],
         writes=["draft", "drafts", "crit", "revisions", "pattern_steps", "pattern_meta", "outcome", "escalate_reason", "error"],
         endpoint="kartify-responder / kartify-critic (the pattern's roles)", schema="RESPONDER_SCHEMA + pattern schemas",
@@ -611,7 +612,7 @@ details summary{{cursor:pointer;color:var(--accent);font-size:14px;margin-top:6p
 <canvas data-universe="ambient" aria-hidden="true"></canvas>
 <nav class="top"><b>🛒 Kartify · LangGraph workflow</b><a href="#graph">Graph</a><a href="#replay">Replays</a><a href="#state">State</a><a href="#edges">Edges</a>
 <a href="#nodes">Nodes</a><a href="#loop">Critique Loop</a><a href="#turn">run_turn</a><a href="#memory">Memory</a><a href="#trace">Tracing</a><a href="#pkgs">Packages</a>
-<a href="architecture/index.html">Architecture ↗</a><a href="Kartify_Agentic_Lifecycle_Presentation.html">Deck ↗</a>
+<a href="patterns/index.html">Patterns ↗</a><a href="architecture/index.html">Architecture ↗</a><a href="Kartify_Agentic_Lifecycle_Presentation.html">Deck ↗</a>
 <button onclick="document.body.classList.toggle('light')">◐ Theme</button></nav>
 <main>
 

@@ -454,3 +454,20 @@ def test_admin_page_is_read_only_without_the_flag(monkeypatch):
     monkeypatch.setattr(admin.admin_flag, "is_admin", lambda: True)
     monkeypatch.setattr(admin.C, "ADMIN_PASSWORD", "")
     assert admin._gate() is True
+
+
+# ── pattern pages: every step a pattern can record has a node in its diagram ──────────────────────────────────
+@pytest.mark.parametrize("pid", PT.ORDER)
+def test_pattern_page_flow_covers_every_step(pid):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs"))
+    import build_pattern_docs as B
+    names = set()
+    for fail_first in (0, 1, 9):                 # pass first time, one fix, never passes (every failure branch)
+        for _ in range(2):                       # learning patterns: cold, then warm (memory written by the first run)
+            out = PT.run(pid, ctx(SchemaLLM(fail_first), params=X.params_for(pid)))
+            names |= {s["name"] for s in out["steps"]}
+    assert all(B.node_for(pid, n) for n in names), {n for n in names if not B.node_for(pid, n)}
+    svg = B.flow_svg(pid)
+    assert svg.startswith("<svg") and svg.count('class="node"') == len(B.FLOWS[pid]["nodes"])
