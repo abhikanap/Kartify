@@ -13,6 +13,9 @@ Routes added next to Streamlit (st.App, Streamlit >= 1.5x, Starlette-based):
     /view/langgraph_workflow.html            the LangGraph workflow, end to end
     /view/architecture/index.html            interactive architecture (+ /view/architecture/svg/*.svg)
     /view/Kartify_Agentic_Lifecycle_Presentation.html
+    /mcp                                     Kartify's read-only tools for MCP clients
+    /mlflow/                                 the embedded MLflow UI, read-only
+    /optuna/                                 the Optuna Dashboard for workflow experiments (KARTIFY_OPTUNA_DASHBOARD=on)
 
 Only .html / .svg / .drawio files inside docs/ are served (allow-list + path check), with the right content type, so
 the pages render in a new browser tab and their relative links to each other just work.
@@ -25,7 +28,7 @@ from pathlib import Path
 import streamlit as st
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
-from starlette.routing import Route
+from starlette.routing import Mount, Route
 
 from kartify import embedded_mlflow
 
@@ -37,6 +40,8 @@ PAGES = [("langgraph_workflow.html", "🔀 LangGraph workflow", "Every node, edg
          ("Kartify_Agentic_Lifecycle_Presentation.html", "🎞️ Presentation", "31 slides through the 8 lifecycle stages")]
 
 embedded_mlflow.start()      # no-op unless KARTIFY_EMBED_MLFLOW=on (Docker/Render) and no external MLFLOW_TRACKING_URI
+# Only now: kartify.config reads MLFLOW_TRACKING_URI when first imported, and start() has just set it.
+from kartify import config as C  # noqa: E402
 os.environ["KARTIFY_DOCS_ROUTE"] = "/view"          # tells the UI that "open in a new tab" links will work
 
 
@@ -65,9 +70,16 @@ async def mcp_endpoint(request: Request):
     return await mcp_server.endpoint(request)
 
 
+def _optuna_dashboard():
+    from kartify.optuna_lab import LazyDashboard                       # light: the dashboard itself loads on first use
+    return LazyDashboard()
+
+
 app = st.App(str(ROOT / "kartify_ui.py"), routes=[
     Route("/view", view), Route("/view/{path:path}", view),
     # Kartify's read-only tools for MCP clients (kartify/mcp_server.py)
     Route("/mcp", mcp_endpoint, methods=["GET", "POST", "DELETE"]),
     # MLflow UI of the embedded server, read-only (kartify/embedded_mlflow.py)
-    Route("/mlflow", embedded_mlflow.proxy), Route("/mlflow/{path:path}", embedded_mlflow.proxy, methods=["GET", "POST"])])
+    Route("/mlflow", embedded_mlflow.proxy), Route("/mlflow/{path:path}", embedded_mlflow.proxy, methods=["GET", "POST"]),
+    # Optuna Dashboard over the workflow studies (kartify/optuna_lab.py), loaded on the first request
+    *([Mount("/optuna", app=_optuna_dashboard())] if C.OPTUNA_DASHBOARD == "on" else [])])

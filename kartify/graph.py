@@ -10,6 +10,10 @@
 Patterns: Router · Plan-and-Execute over specialist tools · Evidence pack with citations · deterministic decisions ·
 Chain-of-Verification critic · Critique Loop (bounded) with best-draft selection · guardrails at three layers ·
 human-in-the-loop (customer confirmation + specialist approval) · escalation with an AI-written hand-over.
+
+Swappable reply composition: the session's workflow pattern (kartify/patterns.py, chosen in Admin or by an A/B test)
+decides how the reply is written. critique_loop uses the responder/critique/revise nodes above; every other pattern
+runs in the `compose` node and then joins the same guard. Comparison and shadow runs reuse the turn's evidence pack.
 """
 from __future__ import annotations
 
@@ -27,7 +31,7 @@ from kartify.llm import LLM, GuardrailBlocked, LLMCall, LLMError, describe, loca
 from kartify.logging_setup import get_logger, preview
 
 log = get_logger("kartify.graph")
-SPAN_TYPE = {"input_guard": "GUARDRAIL", "router": "AGENT", "specialists": "TOOL", "responder": "AGENT",
+SPAN_TYPE = {"input_guard": "GUARDRAIL", "router": "AGENT", "specialists": "TOOL", "responder": "AGENT", "compose": "AGENT",
              "critique": "EVALUATOR", "revise": "AGENT", "guard": "GUARDRAIL", "action": "TOOL", "escalate": "AGENT",
              "finalize": "CHAIN"}
 
@@ -49,6 +53,7 @@ class TurnTrace:
     final_response: str = ""
     duration_s: float = 0.0
     mlflow_trace_id: str | None = None
+    pattern: str = "critique_loop"
     _t0: float = field(default_factory=time.perf_counter)
 
     @contextmanager
@@ -83,6 +88,7 @@ class TurnTrace:
         return {"run_id": self.run_id, "session_id": self.session_id, "customer_id": self.customer_id,
                 "order_id": self.order_id, "query": self.query, "started_at": self.started_at, "duration_s": self.duration_s,
                 "outcome": self.outcome, "final_response": self.final_response, "mlflow_trace_id": self.mlflow_trace_id,
+                "pattern": self.pattern,
                 "totals": self.totals(), "steps": self.steps, "calls": [c.record() for c in self.calls]}
 
 
@@ -115,6 +121,9 @@ class TurnState(TypedDict, total=False):
     created: dict | None
     ended: bool
     error: str
+    pattern: str
+    pattern_steps: list
+    pattern_meta: dict
 
 
 def _ctx(config) -> tuple[TurnTrace, LLM]:
@@ -261,6 +270,33 @@ def n_revise(state: TurnState, config):
         return {"draft": d, "revisions": n}
 
 
+def n_compose(state: TurnState, config):
+    """Every workflow pattern except critique_loop: compose the reply from the evidence pack, graded by the same critic."""
+    from kartify import experiments, patterns
+    tr, llm = _ctx(config)
+    pid = state.get("pattern") or "critique_loop"
+    with tr.step("compose", f"compose:{pid}") as s:
+        mood = (state.get("routing") or {}).get("sentiment", "calm")
+        st = experiments.settings()
+        ctx = patterns.Ctx(llm=llm, ev=_ev(state), query=state["query"], history=state["history"], rule=state["rule"],
+                           mood=mood, intent=state.get("intent", ""), sink=tr.calls, run_id=tr.run_id,
+                           params=experiments.params_for(pid, st), learn=st["learning_enabled"])
+        try:
+            res = patterns.run(pid, ctx)
+        except GuardrailBlocked as exc:
+            s["status"], s["summary"] = "warn", f"gateway guardrail '{exc.guardrail}' blocked the draft"
+            return {"outcome": "blocked", "escalate_reason": f"output guardrail: {exc.rationale}", "pattern_steps": ctx.steps}
+        meta = {"latency_s": res["latency_s"], "totals": res["totals"]}
+        if res["error"] or not res["drafts"]:
+            s["status"], s["error"] = "error", res["error"] or "no draft"
+            return {"outcome": "error", "error": res["error"], "pattern_steps": ctx.steps, "pattern_meta": meta}
+        s["summary"] = f"{patterns.PATTERNS[pid].name}: " + " → ".join(x["name"] for x in ctx.steps) + \
+            f" · {'PASS' if res['crit']['passed'] else 'FAIL'}"
+        s["detail"] = {"pattern": pid, "steps": ctx.steps}
+        return {"draft": res["draft"], "drafts": res["drafts"], "crit": res["crit"], "revisions": res["revisions"],
+                "pattern_steps": ctx.steps, "pattern_meta": meta}
+
+
 def n_guard(state: TurnState, config):
     tr, llm = _ctx(config)
     with tr.step("guard") as s:
@@ -366,7 +402,15 @@ def r_after_router(state):
 
 
 def r_after_specialists(state):
-    return "finalize" if state.get("outcome") else "responder"
+    if state.get("outcome"):
+        return "finalize"
+    return "responder" if (state.get("pattern") or "critique_loop") == "critique_loop" else "compose"
+
+
+def r_after_compose(state):
+    if state.get("outcome") == "blocked":
+        return "escalate"
+    return "finalize" if state.get("outcome") else "guard"
 
 
 def r_after_responder(state):
@@ -394,13 +438,15 @@ def r_after_guard(state):
 def build_graph():
     g = StateGraph(TurnState)
     for name, fn in [("input_guard", n_input_guard), ("router", n_router), ("specialists", n_specialists),
-                     ("responder", n_responder), ("critique", n_critique), ("revise", n_revise), ("guard", n_guard),
+                     ("responder", n_responder), ("compose", n_compose), ("critique", n_critique), ("revise", n_revise),
+                     ("guard", n_guard),
                      ("action", n_action), ("escalate", n_escalate), ("finalize", n_finalize)]:
         g.add_node(name, fn)
     g.set_entry_point("input_guard")
     g.add_conditional_edges("input_guard", r_after_gate, ["finalize", "action", "router"])
     g.add_conditional_edges("router", r_after_router, ["finalize", "escalate", "action", "specialists"])
-    g.add_conditional_edges("specialists", r_after_specialists, ["finalize", "responder"])
+    g.add_conditional_edges("specialists", r_after_specialists, ["finalize", "responder", "compose"])
+    g.add_conditional_edges("compose", r_after_compose, ["escalate", "finalize", "guard"])
     g.add_conditional_edges("responder", r_after_responder, ["escalate", "finalize", "critique"])
     g.add_conditional_edges("critique", r_after_critique, ["guard", "revise"])
     g.add_conditional_edges("revise", r_after_revise, ["escalate", "finalize", "critique"])
@@ -440,6 +486,21 @@ class Session:
     results: list = field(default_factory=list)        # final states (for UI and scenario assertions)
     mlflow_run_id: str | None = None
     scenario: str = ""
+    pattern: str = ""                    # workflow pattern; "" = assign from Admin (default pattern or A/B arm) on start
+    arm: str = ""                        # A/B arm ("A" control, "B" treatment) when an experiment assigned the pattern
+    experiment_id: str = ""
+    assigned_why: str = ""
+    compare: list = field(default_factory=list)        # patterns to run next to the primary on every turn, shown side by side
+    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
+
+    def __post_init__(self):
+        if not self.pattern:
+            if self.source in ("chat", "cli", "ab-sim"):
+                from kartify import experiments
+                a = experiments.assign(self.session_id)
+                self.pattern, self.arm, self.experiment_id, self.assigned_why = a["pattern"], a["arm"], a["experiment_id"], a["why"]
+            else:                        # scenarios and evaluation measure the default graph unless told otherwise
+                self.pattern, self.assigned_why = "critique_loop", "fixed for " + self.source
 
     def start_run(self):
         if self.mlflow_run_id or not tracking.enabled():
@@ -451,10 +512,12 @@ class Session:
             params={"llm_mode": info["mode"], "guardrails": info["guardrails"], "max_revisions": C.MAX_REVISIONS,
                     "quality_threshold": C.QUALITY_THRESHOLD, "auto_approve_limit": C.AUTO_APPROVE_LIMIT,
                     "store_date": C.STORE_DATE.isoformat(), "policy_top_k": C.POLICY_TOP_K,
-                    "prompt_version": prompts.PROMPT_VERSION, "retriever": "bm25-clauses-v2",
+                    "prompt_version": prompts.PROMPT_VERSION, "retriever": "bm25-clauses-v2", "pattern": self.pattern,
                     "endpoints": ",".join(C.ENDPOINTS.values()) if info["mode"] == "gateway" else "-"},
             tags={"source": self.source, "customer_id": self.customer_id, "order_id": self.order_id,
-                  "session_id": self.session_id, **({"scenario": self.scenario} if self.scenario else {})})
+                  "session_id": self.session_id, "pattern": self.pattern,
+                  **({"ab_experiment": self.experiment_id, "ab_arm": self.arm} if self.arm else {}),
+                  **({"scenario": self.scenario} if self.scenario else {})})
 
     def close(self):
         if self.mlflow_run_id:
@@ -467,12 +530,13 @@ class Session:
 def run_turn(session: Session, query: str, on_step=None) -> tuple[dict, TurnTrace]:
     session.start_run()
     trace = TurnTrace(run_id=uuid.uuid4().hex[:10], session_id=session.session_id, customer_id=session.customer_id,
-                      order_id=session.order_id, query=query)
+                      order_id=session.order_id, query=query, pattern=session.pattern or "critique_loop")
     log.info("turn start session=%s customer=%s order=%s mode=%s query=%r", session.session_id, session.customer_id,
              session.order_id, mode(), preview(query, 120), extra={"run_id": trace.run_id})
     state: TurnState = {"query": query, "cust_id": session.customer_id, "order_id": session.order_id,
                         "session_id": session.session_id, "history": list(session.history), "slots": dict(session.slots),
-                        "pending": session.pending, "revisions": 0, "drafts": [], "outcome": ""}
+                        "pending": session.pending, "revisions": 0, "drafts": [], "outcome": "",
+                        "pattern": session.pattern or "critique_loop"}
     final: dict[str, Any] = dict(state)
     with tracking.span("kartify_turn", "AGENT", inputs={"query": query, "customer_id": session.customer_id,
                                                          "order_id": session.order_id}, run_id=session.mlflow_run_id) as root:
@@ -497,7 +561,8 @@ def run_turn(session: Session, query: str, on_step=None) -> tuple[dict, TurnTrac
         root.set_outputs({"response": trace.final_response, "outcome": trace.outcome, "citations": final.get("citations", [])})
         tracking.update_trace(tags={"outcome": trace.outcome, "intent": final.get("intent", ""), "source": session.source,
                                     "customer_id": session.customer_id, "order_id": session.order_id,
-                                    "revisions": final.get("revisions", 0), "llm_mode": mode(),
+                                    "revisions": final.get("revisions", 0), "llm_mode": mode(), "pattern": trace.pattern,
+                                    **({"ab_experiment": session.experiment_id, "ab_arm": session.arm} if session.arm else {}),
                                     **({"scenario": session.scenario} if session.scenario else {})},
                               response_preview=trace.final_response[:200])
 
@@ -512,9 +577,114 @@ def run_turn(session: Session, query: str, on_step=None) -> tuple[dict, TurnTrac
     rec = trace.record()
     session.turns.append(rec)
     session.results.append({k: final.get(k) for k in ("outcome", "intent", "routing", "evidence", "drafts", "citations",
-                                                     "created", "case", "final_response", "new_pending", "revisions")})
+                                                     "created", "case", "final_response", "new_pending", "revisions",
+                                                     "rule", "pattern", "pattern_steps")})
     _log_turn(session, trace, final)
+    _record_primary(session, trace, final)
+    if session.source in ("chat", "cli"):
+        from kartify import history
+        history.save_turn(session)
     return final, trace
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# Workflow comparisons, A/B records and shadow runs
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+COMPOSED = ("responder", "critique", "revise", "compose")
+
+
+def composed(res: dict) -> bool:
+    """True when the turn's reply was written by a pattern (not by a guard, an action or a canned answer)."""
+    return bool(res.get("evidence") and res.get("drafts"))
+
+
+def _record_primary(session: Session, trace: TurnTrace, final: dict):
+    if session.source not in ("chat", "cli", "ab-sim") or not composed(final):
+        return
+    from kartify import experiments, patterns
+    steps = [s for s in trace.steps if s["kind"] in COMPOSED]
+    calls = [c for c in trace.calls if any(c.call_id in s["call_ids"] for s in steps)]
+    if trace.pattern == "critique_loop":
+        psteps = [{"name": s["node"], "kind": "grade" if s["kind"] == "critique" else "llm", "summary": s["summary"]} for s in steps]
+    else:
+        psteps = final.get("pattern_steps") or []
+    res = {"draft": final.get("draft") or {}, "drafts": final.get("drafts") or [], "crit": final.get("crit") or {},
+           "revisions": final.get("revisions", 0), "steps": psteps, "latency_s": round(sum(s["duration_s"] for s in steps), 2),
+           "totals": patterns.totals(calls), "error": ""}
+    d = (final.get("evidence") or {}).get("decision") or {}
+    experiments.record_run(session_id=session.session_id, turn_index=len(session.turns) - 1, turn_run_id=trace.run_id,
+                           source=session.source, customer_id=session.customer_id, order_id=session.order_id, query=trace.query,
+                           intent=final.get("intent", ""), decision=d.get("outcome", ""), pattern=trace.pattern,
+                           role="ab" if session.arm else "primary", result=res, arm=session.arm,
+                           experiment_id=session.experiment_id, outcome=trace.outcome)
+
+
+def run_alternatives(session: Session, turn_index: int, pattern_ids: list[str], role: str = "compare",
+                     on_done=None) -> list[dict]:
+    """Run other patterns on a finished turn's evidence pack (no side effects: no tickets, no requests), grade them with
+    the same critic, and record them. Patterns run in parallel; each gets its own MLflow trace in the session run."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from kartify import experiments, patterns
+    res, rec = session.results[turn_index], session.turns[turn_index]
+    if not composed(res):
+        return []
+    ev = A.Evidence(**res["evidence"])
+    st = experiments.settings()
+    mood = (res.get("routing") or {}).get("sentiment", "calm")
+    d = (res.get("evidence") or {}).get("decision") or {}
+
+    def one(pid: str) -> dict:
+        sink: list = []
+        ctx = patterns.Ctx(llm=LLM(), ev=ev, query=rec["query"], history=session.history[:turn_index], rule=res.get("rule") or "",
+                           mood=mood, intent=res.get("intent") or "", sink=sink, run_id=rec["run_id"],
+                           params=experiments.params_for(pid, st), learn=st["learning_enabled"] and role != "shadow")
+        with tracking.span(f"kartify_{role}", "AGENT", inputs={"query": rec["query"], "pattern": pid},
+                           run_id=session.mlflow_run_id):
+            tracking.update_trace(session_id=session.session_id, user=session.customer_id,
+                                  tags={"source": f"{session.source}-{role}", "pattern": pid, "turn_run_id": rec["run_id"]})
+            try:
+                out = patterns.run(pid, ctx)
+            except GuardrailBlocked as exc:
+                out = {"pattern": pid, "draft": {}, "drafts": [], "crit": {}, "revisions": 0, "steps": ctx.steps,
+                       "latency_s": 0.0, "totals": patterns.totals(sink), "error": f"guardrail {exc.guardrail} blocked it"}
+        out["id"] = experiments.record_run(
+            session_id=session.session_id, turn_index=turn_index, turn_run_id=rec["run_id"], source=session.source,
+            customer_id=session.customer_id, order_id=session.order_id, query=rec["query"], intent=res.get("intent") or "",
+            decision=d.get("outcome", ""), pattern=pid, role=role, result=out)
+        return out
+
+    todo = [p for p in pattern_ids if p in patterns.PATTERNS and p != rec.get("pattern")]
+    if not todo:
+        return []
+    from concurrent.futures import as_completed
+    results = {}
+    with ThreadPoolExecutor(max_workers=min(3, len(todo))) as pool:
+        futs = {pool.submit(one, pid): pid for pid in todo}
+        for f in as_completed(futs):            # on_done runs HERE, in the caller's thread (Streamlit can draw from it)
+            results[futs[f]] = f.result()
+            if on_done:
+                on_done(futs[f], results[futs[f]])
+    return [results[p] for p in todo]
+
+
+def shadow_in_background(session: Session, turn_index: int) -> list[str]:
+    """Admin's shadow test: the customer gets the primary's answer at once; the shadow patterns run afterwards on the same
+    evidence and their results appear on the Admin page. Sampled by shadow_sample_pct."""
+    import hashlib
+    import threading
+
+    from kartify import experiments
+    st = experiments.settings()
+    if not (st["shadow_enabled"] and st["shadow_patterns"]) or session.source != "chat":
+        return []
+    if int(hashlib.sha256(f"{session.session_id}:{turn_index}".encode()).hexdigest()[:4], 16) % 100 >= st["shadow_sample_pct"]:
+        return []
+    todo = [p for p in st["shadow_patterns"] if p != session.pattern and p not in session.compare]
+    if todo and composed(session.results[turn_index]):
+        threading.Thread(target=run_alternatives, args=(session, turn_index, todo, "shadow"), daemon=True).start()
+        return todo
+    return []
 
 
 def _log_turn(session: Session, trace: TurnTrace, final: dict):

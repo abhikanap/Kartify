@@ -66,6 +66,16 @@ NODES = {
         endpoint="kartify-responder (AFTER guardrail kartify-output-safety, budget $20/day)", schema="RESPONDER_SCHEMA",
         prompt="RESPONDER", span="AGENT",
         failure="GuardrailBlocked → outcome=blocked → escalate (never shown). LLMError → outcome=error."),
+    "compose": dict(x=880, y=-45, kind="llm", title="compose (pattern)", fn="patterns.run",
+        purpose="Every workflow pattern except the critique loop (single pass, self-consistency, researcher→writer→critic, "
+                "expert ensemble, debate, graph of thoughts, Reflexion, Voyager skill library, skill builder). The session's "
+                "pattern comes from the Admin page's default or its A/B arm. It composes the reply from the SAME evidence "
+                "pack and is graded by the SAME critic + code verifier, then joins the same guard.",
+        reads=["pattern", "evidence", "rule", "history", "query", "routing", "intent"],
+        writes=["draft", "drafts", "crit", "revisions", "pattern_steps", "pattern_meta", "outcome", "escalate_reason", "error"],
+        endpoint="kartify-responder / kartify-critic (the pattern's roles)", schema="RESPONDER_SCHEMA + pattern schemas",
+        prompt="WRITER", span="AGENT (+ child span pattern.<id>)",
+        failure="GuardrailBlocked → escalate. A pattern error (no draft) → outcome=error."),
     "critique": dict(x=1110, y=95, kind="llm", title="critique", fn="agents.verify + agents.critique",
         purpose="Two checks on the current draft. (1) verify(): code - every $ amount and date must appear in the evidence, "
                 "citations must exist, no field names, no bank/OTP asks, no early-delivery promises. (2) critic: "
@@ -117,7 +127,11 @@ EDGES = {
     ("router", "action"): ("r_after_router", "intent confirm / decline"),
     ("router", "escalate"): ("r_after_router", "escalate_human, or sentiment angry"),
     ("router", "finalize"): ("r_after_router", "exit · out_of_scope · guardrail block · error"),
-    ("specialists", "responder"): ("r_after_specialists", "evidence ready"),
+    ("specialists", "responder"): ("r_after_specialists", "evidence ready, pattern = critique_loop (default)"),
+    ("specialists", "compose"): ("r_after_specialists", "evidence ready, any other workflow pattern"),
+    ("compose", "guard"): ("r_after_compose", "a graded draft (PASS or best-of)"),
+    ("compose", "escalate"): ("r_after_compose", "AFTER guardrail blocked a draft"),
+    ("compose", "finalize"): ("r_after_compose", "pattern error"),
     ("specialists", "finalize"): ("r_after_specialists", "order not found (error)"),
     ("responder", "critique"): ("r_after_responder", "a draft exists"),
     ("responder", "escalate"): ("r_after_responder", "AFTER guardrail blocked the draft"),
@@ -144,6 +158,10 @@ PATHS = {
     ("router", "escalate"): "M400 123V160Q400 172 388 172H215Q200 172 200 187V307",
     ("router", "finalize"): "M470 123V212Q470 224 482 224H640Q652 224 652 236V307",
     ("specialists", "responder"): "M735 95H795",
+    ("specialists", "compose"): "M650 67V-33Q650 -45 662 -45H795",
+    ("compose", "guard"): "M965 -45H983Q995 -45 995 -33V323Q995 335 983 335H965",
+    ("compose", "escalate"): "M840 -73V-85Q840 -97 828 -97H22Q10 -97 10 -85V323Q10 335 22 335H105",
+    ("compose", "finalize"): "M965 -30H1001Q1013 -30 1013 -18V278Q1013 290 1001 290H737Q725 290 725 302V307",
     ("specialists", "finalize"): "M680 123V307",
     ("responder", "critique"): "M965 95H1025",
     ("responder", "escalate"): "M850 123V200Q850 212 838 212H260Q248 212 248 224V307",
@@ -184,6 +202,8 @@ STATE_DOC = {
     "crit": "latest critique + code issues + passed", "outcome": "answered · action_done · escalated · injection · ...",
     "escalate_reason": "why a human takes over", "final_response": "text shown to the customer", "citations": "IDs the reply rests on",
     "created": "request created by the action node", "ended": "the chat closes after this turn", "error": "error text, if any",
+    "pattern": "workflow pattern for this session (Admin default or A/B arm)", "pattern_steps": "what the pattern did, step by step",
+    "pattern_meta": "the pattern's latency and token totals",
 }
 
 
@@ -351,6 +371,17 @@ def packages() -> list[dict]:
                    "mlflow.genai.evaluate(data, scorers, predict_fn)"],
              where=["kartify/evaluate.py", "ui/mlflow_lab.py (Evaluation tab)"],
              gotcha="Tickets opened during an evaluation go to a temporary database, not to the Support desk."),
+        dict(name="Optuna + Optuna Dashboard", ver=v("optuna"), group="Testing", sig="grade",
+             what="Optuna records studies of trials. kartify-workflows: every workflow run (chat, A/B arm, shadow, comparison) is a "
+                  "trial with three objectives - quality up, latency down, cost down - so the Pareto front shows which "
+                  "patterns earn their cost. kartify-tuning: TPE searches pattern + settings on golden questions with a median pruner.",
+             why="A/B tests answer 'is B better than A' on live traffic; Optuna answers 'which configuration is best' and "
+                 "shows the quality/cost/latency trade-off across every pattern at once.",
+             apis=["optuna.create_study(directions=[...]) + add_trial(create_trial(...))", "study.optimize(objective) + trial.report / should_prune",
+                   "optuna.importance.get_param_importances", "optuna_dashboard.wsgi(storage) at /optuna"],
+             where=["kartify/optuna_lab.py", "ui/admin.py (Optuna tab)", "experiments/published/optuna.journal"],
+             gotcha="The dashboard imports scikit-learn + SciPy (~110 MB), so it is off on Render free; the Admin page draws its "
+                    "own charts from the same journal. Version 0.21 is pinned: the /optuna prefix is added by rewriting its bundle."),
         dict(name="LangWatch Scenario", ver=v("langwatch-scenario"), group="Testing", sig="grade",
              what="Agent simulation testing: a UserSimulatorAgent (an LLM playing the customer from a persona) talks to your "
                   "agent through an AgentAdapter; a JudgeAgent grades the conversation against criteria (calling a "
@@ -441,7 +472,8 @@ KIND = {"code": ("code", "#0E7490"), "llm": ("LLM", "#7C3AED"), "tool": ("tools"
 
 
 def graph_svg(compiled) -> str:
-    parts = ['<svg id="wf" viewBox="0 0 1240 505" role="img" aria-label="The compiled LangGraph workflow: 10 nodes and 22 edges">',
+    n_nodes = len([n for n in NODES if not n.startswith("__")])
+    parts = [f'<svg id="wf" viewBox="0 -110 1240 615" role="img" aria-label="The compiled LangGraph workflow: {n_nodes} nodes and {len(EDGES)} edges">',
              '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
              '<path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>']
     for (s, d), (fn, label) in EDGES.items():

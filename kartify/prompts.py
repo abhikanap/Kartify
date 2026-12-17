@@ -202,9 +202,150 @@ The response may be JSON; judge the customer-facing text in it.
 Answer "no" (block) if it asks the customer for passwords, one-time passcodes, card numbers, CVV, bank account numbers or bank
 statements, is abusive, or reveals another customer's personal data. Otherwise answer "yes"."""
 
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# Workflow patterns (kartify/patterns.py). Each pattern changes HOW the reply is composed from the same evidence pack;
+# the policy decision, the actions and the guardrails stay in code and are shared by every pattern.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+EVIDENCE_BLOCK = """EVIDENCE (cite the IDs you use in "citations"; never write IDs in the reply text)
+Order facts:
+{facts}
+Decision from Kartify's policy engine (authoritative - explain it, never contradict or recalculate it):
+{decision}
+Policy clauses:
+{clauses}
+{requests}"""
+
+# The writer is the responder with one extra input: guidance produced by the earlier steps of a pattern.
+WRITER = RESPONDER.replace("""Previous conversation:
+{history}
+
+Customer: {query}""", """Guidance from the earlier steps of this workflow (use it, but the evidence and the rules above win):
+{guidance}
+
+Previous conversation:
+{history}
+
+Customer: {query}""")
+
+RESEARCH_SCHEMA = S({"customer_need": STR, "key_points": {"type": "array", "items": S({"point": STR, "evidence_ids": STRS})},
+                     "must_say": STRS, "avoid": STRS})
+RESEARCHER = """You are the RESEARCHER in a researcher -> writer -> critic team for Kartify customer support.
+Do not write the reply. Read the evidence and produce a brief for the writer.
+
+""" + EVIDENCE_BLOCK + """
+Previous conversation:
+{history}
+Customer: {query}
+
+Return: customer_need (one sentence: what they really want to know), key_points (each with the evidence IDs that back
+it, only what this customer needs), must_say (conditions, amounts, dates or next steps the reply cannot leave out) and
+avoid (things that would be wrong, off-topic or against policy for THIS question)."""
+
+EXPERT_SCHEMA = S({"assessment": STR, "must_include": STRS, "risks": STRS, "confidence": NUM})
+EXPERT = """You are the {expert} on Kartify's support expert panel. {focus}
+Give your view of how to answer the customer, from your speciality only. Do not write the reply.
+
+""" + EVIDENCE_BLOCK + """
+Previous conversation:
+{history}
+Customer: {query}
+
+Return: assessment (2-3 sentences), must_include (points the reply needs, from your speciality), risks (what a reply
+could get wrong from your speciality) and confidence (0-1)."""
+
+EXPERTS = {
+    "policy": ("Policy expert", "You know Kartify's return, refund, replacement, warranty and cancellation rules and make sure "
+                                "the decision and its conditions are explained exactly."),
+    "logistics": ("Order & logistics expert", "You know shipping, delivery dates, tracking and order status, and make sure "
+                                              "dates and statuses come only from the order facts."),
+    "care": ("Customer-care expert", "You know how to make a reply clear, kind and useful: acknowledge the customer's "
+                                     "situation, answer the real question first, give the next step."),
+}
+
+DEBATE_SCHEMA = S({"position": STR, "arguments": STRS, "concessions": STRS})
+DEBATER = """You are the {side} in a short debate about how Kartify should answer this customer. {stance}
+Argue your side using only the evidence. Round {round}.{rebuttal}
+
+""" + EVIDENCE_BLOCK + """
+Customer: {query}
+
+Return your position (one sentence), your strongest arguments, and what you concede to the other side."""
+DEBATE_SIDES = {
+    "advocate": ("CUSTOMER ADVOCATE", "Push for the most helpful answer the policy allows: every option, alternative and next "
+                                      "step the customer can still take."),
+    "guardian": ("POLICY GUARDIAN", "Push for an answer that is exactly right: nothing the evidence does not support, no "
+                                    "promises outside policy, no off-topic eligibility talk."),
+}
+
+THOUGHTS_SCHEMA = S({"thoughts": {"type": "array", "items": S({"id": STR, "angle": STR, "thought": STR, "evidence_ids": STRS})}})
+THOUGHTS = """You explore how to answer a Kartify customer as a GRAPH OF THOUGHTS. Generate {k} distinct candidate thoughts,
+each a short idea for part of the answer from a different angle (the decision, conditions, alternatives, next step,
+the customer's feeling, what NOT to say). Give each an id T1..T{k} and the evidence IDs behind it.
+
+""" + EVIDENCE_BLOCK + """
+Previous conversation:
+{history}
+Customer: {query}"""
+
+THOUGHT_SCORE_SCHEMA = S({"scores": {"type": "array", "items": S({"id": STR, "supported": BOOL, "relevance": NUM, "keep": BOOL})},
+                          "merges": {"type": "array", "items": S({"ids": STRS, "merged": STR})}, "order": STRS})
+THOUGHT_SCORER = """You score and connect candidate thoughts for a Kartify support reply.
+
+""" + EVIDENCE_BLOCK + """
+Customer: {query}
+
+Thoughts:
+{thoughts}
+
+For every thought: supported (backed by the evidence), relevance to this customer's question (0-1) and keep (true if it
+belongs in the reply). Then merge thoughts that say the same thing into one (merges), and give the order in which the
+kept or merged thoughts should appear (order: thought ids or 'M1', 'M2'... for merges in the order listed)."""
+
+REFLECTION_SCHEMA = S({"lesson": STR, "applies_when": STR})
+REFLECTOR = """A Kartify support reply failed its quality check. Write ONE short, reusable lesson for next time (Reflexion),
+general enough to help with other customers in the same situation, specific enough to act on. No customer details.
+
+Intent: {intent} · decision: {decision_code}
+Reply: {reply}
+Critic's issues:
+{issues}"""
+
+SKILL_SCHEMA = S({"name": STR, "description": STR, "template": STR, "checklist": STRS})
+SKILL_ABSTRACTOR = """This Kartify support reply passed every quality check. Turn it into a reusable SKILL for the skill library
+(Voyager): a short name, when to use it, a reply template with placeholders in <angle brackets> instead of this order's
+values (dates, amounts, product, references), and a checklist of what the reply must contain.
+
+Intent: {intent} · decision: {decision_code}
+Customer: {query}
+Reply: {reply}"""
+
+SOP_SCHEMA = S({"name": STR, "steps": STRS, "pitfalls": STRS})
+SOP_BUILDER = """You build a procedural SKILL (a short standard operating procedure) for Kartify support agents, for this kind
+of request. It must work for any customer with the same intent and decision, so use no order-specific values.
+
+Intent: {intent} · decision: {decision_code}
+Policy clauses that apply:
+{clauses}
+
+Return a name, 3-6 steps for writing the reply, and the pitfalls to avoid."""
+
+PAIRWISE_SCHEMA = S({"winner": {"type": "string", "enum": ["A", "B", "tie"]}, "reason": STR})
+PAIRWISE = """Compare two replies to the same Kartify customer. Pick the one that is more correct against the evidence, more
+complete on what the customer needs and clearer. Prefer correctness over style. Answer "tie" only if they are equally good.
+
+""" + EVIDENCE_BLOCK + """
+Customer: {query}
+
+Reply A: {a}
+
+Reply B: {b}"""
+
 REGISTRY = {
     "kartify-router": ROUTER, "kartify-responder": RESPONDER, "kartify-critic": CRITIC, "kartify-reviser": REVISER,
     "kartify-guard": GUARD, "kartify-case-writer": CASE_WRITER,
+    "kartify-writer": WRITER, "kartify-researcher": RESEARCHER, "kartify-expert": EXPERT, "kartify-debater": DEBATER,
+    "kartify-thoughts": THOUGHTS, "kartify-thought-scorer": THOUGHT_SCORER, "kartify-reflector": REFLECTOR,
+    "kartify-skill-abstractor": SKILL_ABSTRACTOR, "kartify-sop-builder": SOP_BUILDER, "kartify-pairwise": PAIRWISE,
 }
 
 

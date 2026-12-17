@@ -19,7 +19,11 @@ evaluation → safety and guardrails → deployment → monitoring → continuou
 | 🛰️ **MLflow AI Gateway** | One endpoint per role, **BEFORE/AFTER guardrails** (MLflow judges run by the gateway), a budget policy, and usage traces. The app never holds a provider key |
 | 📈 **MLflow tracing** | One trace per turn (node, LLM, tool and retriever spans), quality assessments on every trace, one run per session or test suite, and a Prompt Registry |
 | 🧪 **LangWatch Scenario tests** | 17 scenarios: a simulated customer talks to the agent, and an LLM judge plus code expectations grade it. Latest full suite: **17/17** |
-| 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, MLflow lab, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
+| 🧩 **Ten workflow patterns, chosen in Admin** | Critique loop (default), single pass, self-consistency, researcher → writer → critic, expert ensemble, debate, graph of thoughts, Reflexion, Voyager skill library and skill builder. Same evidence, same grader, so they compare fairly |
+| 🧪 **A/B, canary and shadow tests** | Sticky per-session arms, fixed split, canary ramp with auto-rollback, or a Thompson-sampling bandit; z-test, Welch t, bootstrap and Bayesian P(B>A), sample-ratio check and a power calculator; shadow runs on real traffic with no side effects |
+| 🎯 **Optuna** | Every workflow run is a trial in a 3-objective study (quality, latency, cost) with a Pareto front; a TPE study tunes pattern + settings with pruning; the Optuna Dashboard at `/optuna` |
+| 🕘 **Chat history** | Every chat is saved: read an earlier one again with every detail and its workflow comparisons, or continue it where it stopped |
+| 💻 **Streamlit app** | Customer chat, Scenario simulator, Observability, Support desk, Policy library, Admin (workflows & experiments), MLflow lab, Agentic lifecycle, and Docs (generated docs, also served as real pages at `/view/`) |
 | ☁️ **Render-ready** | Dockerfile + `render.yaml` Blueprint for one free web service, with MLflow built in at `/mlflow/`. App + MLflow use about 420 MB of the 512 MB limit |
 
 ## Quick start
@@ -99,7 +103,13 @@ Free-plan facts that shape this setup:
 - The service sleeps after 15 minutes idle and takes about 1 minute to wake.
 - There is no persistent disk, so **traces, runs and the ops store reset** on every restart, deploy or sleep.
 - The scenario *runner* (LangWatch + litellm, about 330 MB) is off on Render. The Simulator page shows the suites
-  published in `scenarios/published/` instead.
+  published in `scenarios/published/` instead, and copies their agent sessions (runs and traces) into the container's
+  MLflow the first time a suite is opened, so **"Agent session in MLflow" opens the run** instead of "Page Not Found".
+- The same goes for the Admin page: A/B tests, shadow and offline comparisons and Optuna studies run locally are
+  published in `experiments/published/` and loaded on start. See [Publish results](#publish-results-from-your-machine).
+- The Admin page is **read-only on Render** unless you set `KARTIFY_ADMIN_PASSWORD`, so visitors cannot change the
+  workflow for everyone. The Optuna Dashboard is off there (it needs about 110 MB more); the Admin page draws the same
+  Optuna charts itself.
 
 `/mlflow/` is public, like the app, and **read-only**: nobody can create, change or delete anything through it, call a
 model through the gateway, or read the stored key. It does
@@ -217,6 +227,7 @@ MLFLOW_TRACKING_URI=http://127.0.0.1:5055 .venv/bin/mlflow skills pull skills:/k
 input_guard ─► router ─► specialists ─► responder ─► critique ⇄ revise ─► guard ─► finalize
   (code)        (LLM)    facts · policy     (LLM)     verifier + critic   best-of    reply + citations
      │            │      engine · BM25                (code)   (LLM)      safety
+     │            │                 └─► compose: any other workflow pattern (Admin) ─► guard
      │            ├─ "yes" to a pending question ─► action (creates the request, 0 model calls)
      │            └─ angry / "a real person" ─► escalate (case writer + ticket)
      └─ injection · another customer's order · thanks/bye ─► finalize (0 model calls)
@@ -228,13 +239,90 @@ app under **Docs**, or at `/view/langgraph_workflow.html`. Also see the
 [architecture](docs/architecture/index.html) and the
 [presentation](docs/Kartify_Agentic_Lifecycle_Presentation.html), 31 slides organised by lifecycle stage.
 
+## Workflow patterns, A/B tests, shadow tests and Optuna (Admin page)
+
+The safety-critical part of a turn never changes: the guards, the router, the policy engine that decides in code, the
+actions that create requests, and the escalation. What a **workflow pattern** changes is how the reply is written from
+the evidence pack. Every pattern is graded by the same critic and code verifier, so they can be compared fairly.
+Patterns other than the critique loop run in the graph's `compose` node ([`kartify/patterns.py`](kartify/patterns.py)).
+
+| Pattern | Family (design-pattern taxonomy) | How it writes the reply | Calls |
+| --- | --- | --- | --- |
+| Critique loop *(default)* | Learning & reflection | responder → critic ⇄ reviser, bounded, best draft kept | 2-6 |
+| Single pass | Foundation | one draft, graded once (the natural A/B control) | 2 |
+| Self-consistency | Reasoning | N drafts from different angles, each graded, best wins | 2N |
+| Researcher → writer → critic | Multi-agent team | a brief (need, key points, must-say, avoid), then a draft, one fix | 3-5 |
+| Expert ensemble | Multi-agent / mixture of agents | policy, logistics and customer-care experts in parallel, an aggregator writes | 5 |
+| Debate | Consensus | customer advocate vs policy guardian, a rebuttal round, a judge-writer | 4-6 |
+| Graph of thoughts | Search & exploration | generate thoughts, score and merge them as a graph, aggregate, refine | 4-5 |
+| Reflexion | Learning (episodic) | lessons from earlier failures guide the draft; a failure writes a new lesson | 2-4 |
+| Voyager skill library | Learning (lifelong) | verified replies become skills (template + checklist); retrieved and applied | 2-3 |
+| Skill builder (SOP) | Learning (procedural) | builds a step-by-step procedure per intent and decision, then follows it | 2-3 |
+
+**Admin → 🧩 Workflows.** Pick the default pattern for new chats and each pattern's settings; see each pattern's flow,
+its measured pass rate, quality, latency and cost; read what the learning patterns have learned.
+
+**Admin → 🧪 A/B testing.** Start an experiment: control vs treatment, and how traffic is split:
+
+- **canary**: start with 1-50% to B and ramp 1 → 5 → 10 → 25 → 50 → 100%. **Auto-rollback** cuts B to 0% once its
+  quality is significantly lower than A's (Welch t, one-sided p < 0.1, by more than the drop you set).
+- **fixed**: a fixed split. **bandit**: Thompson sampling moves traffic to the arm that passes more often, keeping 5%
+  exploration on each side.
+
+Each new chat session is assigned an arm by a hash of its id (sticky: one session, one arm). The analysis shows per arm
+pass rate, quality, latency, cost and thumbs-up; a two-proportion z-test with its 95% CI, Bayesian P(B better) and B's
+expected loss; Welch t-tests with bootstrap CIs and Cohen's d; a **sample-ratio mismatch** check; the turns needed to
+detect a change (power calculator); cumulative pass-rate, quality and latency charts, and the canary ramp over time.
+You can also **simulate traffic**: golden questions from the scenario catalogue, as new sessions.
+
+**Admin → 👥 Shadow testing.** Shadow patterns answer real chat turns *after* the customer has the reply, on the same
+evidence, with no side effects (no tickets, no requests). The tab shows win / tie / loss against the answer the
+customer got, quality, latency and cost deltas, pass/fail flips, a word diff, and an LLM pairwise judge that asks in
+both orders to cancel position bias.
+
+**Customer chat → ⚖️ Compare with.** Pick patterns when you start a chat (or in the sidebar): every question is also
+answered by them, side by side, with scores, latency, cost, their steps and a diff. "👍 This one is best" feeds the
+Elo ratings on **Admin → 📊 Compare & evaluate**, next to a leaderboard, a quality-vs-cost chart with the Pareto
+front, and a pass-rate heatmap by intent. That tab also runs an offline comparison on golden questions.
+
+**Admin → 🎯 Optuna.** Every workflow run is a trial in the study `kartify-workflows` with three objectives (quality ↑,
+latency ↓, cost ↓). The study `kartify-tuning` lets TPE search pattern + settings on golden questions with a median
+pruner (utility = quality - cost and latency penalties). The tab draws the Pareto front, the optimisation history and
+parameter importances (η², light enough for Render; the Optuna Dashboard shows fANOVA), and can make the best trial the default. Locally the full **Optuna Dashboard** is at
+[http://localhost:8501/optuna/](http://localhost:8501/optuna/).
+
+### Publish results from your machine
+
+Render's free instance cannot run the scenario simulator, and running experiments there would cost your visitors'
+time. Run them locally and commit the results; the app loads them on start:
+
+```bash
+scripts/publish_results.sh                # workflow experiments: offline comparison of all patterns, LLM pairwise
+                                          # judge, a fixed 50/50 A/B test with shadow runs, a canary ramp, Optuna tuning
+scripts/publish_results.sh --scenarios    # + the full LangWatch scenario suite
+scripts/publish_results.sh --keep --only optuna   # rerun only the Optuna tuning on the last publish database
+git add experiments/published scenarios/published && git commit -m "Publish results"
+```
+
+It uses its own database (`runs/publish/`), never your local chats. Published experiments are read-only in the app.
+Optuna cannot change a categorical parameter's choices inside a study, so tuning with a different set of patterns
+starts a new study (`kartify-tuning-2`, `-3` ...); the Admin page shows the latest one.
+
+## Chat history
+
+Every chat (and CLI) session is saved in the operations database after each answer
+([`kartify/history.py`](kartify/history.py)). The chat page's sidebar lists **Previous chats** (search, or only this
+customer): open one to read it again with "how this answer was made" and its workflow comparisons, delete it, or
+**continue** it with its memory (history, remembered slots, a pending confirmation). On Render the database is in
+`/tmp`, so history lasts until the instance restarts; point `KARTIFY_OPS_DB` at a persistent disk to keep it.
+
 ## Results
 
 | | |
 | --- | --- |
 | Scenario suites (17 scenarios) | 7/17 → 12/17 → 17/17 as defects were found and fixed (the history is in `scenarios/published/` and in the deck) |
 | Policy retriever, 14 labelled questions | MRR 0.673 (plain BM25) → 0.756 (synonyms) → 0.929 (synonyms from the eval's misses); hit@4 = 1.0 |
-| Offline tests | 93: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, the embedded MLflow (read-only route, reconnecting, a lost server), the OpenAI settings, live prompts, and the MCP server |
+| Offline tests | 129: policy engine outcomes, data boundaries, retrieval, guards, verifier, the bounded Critique Loop with a fake model, the embedded MLflow (read-only route, reconnecting, a lost server), the OpenAI settings, live prompts, the MCP server, all ten workflow patterns, chat history, A/B assignment, canary rollback, the bandit, and the statistics checked against SciPy |
 
 ## Project layout
 
@@ -252,9 +340,14 @@ kartify/                the agent package:
   embedded_mlflow.py    MLflow inside the app's container + the read-only /mlflow/ route (Docker, Render)
   mcp_server.py         Kartify's read-only MCP tools         registry.py         MCP and skills in MLflow's registries
   evaluate.py           golden dataset + scorers (MLflow evaluation)
+  patterns.py           the ten workflow patterns + the memories of the learning ones
+  experiments.py        Admin settings, A/B experiments, pattern runs, statistics, publishing
+  history.py            chat history (save, list, replay, continue)     traffic.py   simulated traffic, offline comparison
+  optuna_lab.py         Optuna studies + the /optuna dashboard           publish.py   run + publish experiments locally
 skills/                 skills for coding agents (Skill Registry)
 policies/               the policy library (original, CC BY 4.0)
-scenarios/              catalog.py (17 scenarios) · runner.py · results.py · published/ (suite results)
+scenarios/              catalog.py (17 scenarios) · runner.py · results.py · seed.py (published runs → MLflow) · published/
+experiments/published/  published A/B experiments, workflow runs, learned skills, Optuna journal
 tests/                  offline tests                       scripts/            run_all, run_scenarios, dev.sh, ui_check
 docs/                   generated: workflow page, architecture (+ SVG/draw.io), presentation; their builders
 deck/                   presentation source + builder + checker          tools/  vendored deck shell + motion layer
@@ -279,6 +372,9 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
 | `KARTIFY_MAX_REVISIONS`, `KARTIFY_QUALITY_THRESHOLD` | `2`, `0.8` | Critique Loop budget and pass threshold |
 | `KARTIFY_AUTO_APPROVE_LIMIT` | `100` | Refunds above this wait for a human |
 | `KARTIFY_SIMULATOR_RUNS` | `on` (`off` on Render) | `off` hides scenario runs in the app (Render) |
+| `KARTIFY_ADMIN_PASSWORD` | empty | Unlocks the Admin page's controls. Empty: open locally, read-only on Render |
+| `KARTIFY_OPTUNA_DASHBOARD` | `on` (`off` on Render) | The Optuna Dashboard at `/optuna` (about 110 MB) |
+| `KARTIFY_PRICE_IN_PER_M`, `KARTIFY_PRICE_OUT_PER_M` | `0.15`, `0.60` | USD per million input / output tokens, for the cost estimates (gpt-4o-mini prices) |
 | `KARTIFY_SCENARIO_TIMEOUT` | `420` | Hard deadline per scenario, in seconds |
 | `KARTIFY_MLFLOW_PORT`, `KARTIFY_BRIDGE_PORT` | `5055`, `8777` | Local stack ports |
 | `CODEX_MODEL_FALLBACKS` | `gpt-6-sol` | Models to try when the configured Codex model is refused for a ChatGPT sign-in |
@@ -293,6 +389,8 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
   from `docs/` and refuses path traversal.
 - **The public `/mlflow/` page can only read.** Writes, the AI Gateway and MLflow's assistant are refused, and the embedded
   server never receives your API keys.
+- **The Admin page changes the app for everyone**, so it asks for `KARTIFY_ADMIN_PASSWORD` when one is set and is
+  read-only on Render without one. Published experiment data comes from a separate database, never from your chats.
 - **Never committed** (see `.gitignore`): `runs/` (MLflow database, logs, screenshots, local scenario runs), the ops
   database, `.env` files and virtual environments.
 

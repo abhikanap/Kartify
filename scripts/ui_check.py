@@ -11,7 +11,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGES = ["chat", "simulator", "observability", "desk", "policies", "mlflow-lab", "lifecycle", "docs"]
+PAGES = ["chat", "simulator", "observability", "desk", "policies", "admin", "mlflow-lab", "lifecycle", "docs"]
 
 
 def main(argv):

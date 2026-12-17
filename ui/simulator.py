@@ -18,7 +18,28 @@ STAGES = {1: "Problem framing", 2: "See & do", 3: "Think & act", 4: "Evaluation"
           6: "Deployment", 7: "Monitoring", 8: "Continuous improvement"}
 
 
-def _render_result(r: dict):
+def _links(suite: dict) -> dict:
+    """Original session run id -> run id in THIS MLflow. Published suites come from another machine's MLflow, so their
+    runs are loaded here in the background the first time the suite is opened (scenarios/seed.py)."""
+    if not tracking.enabled():
+        return {}
+    from scenarios import seed
+    key = f"links-{suite['suite_id']}"
+    cached = st.session_state.get(key)
+    if cached and cached["complete"]:
+        return cached["map"]
+    try:
+        m = seed.run_ids(suite)
+    except Exception:
+        return {}
+    missing = [r for r in suite["rows"] if r.get("session_run_id") and r["session_run_id"] not in m]
+    if missing:
+        seed.seed_in_background(suite)
+    st.session_state[key] = {"map": m, "complete": not missing}
+    return m
+
+
+def _render_result(r: dict, links: dict | None = None):
     ok = r["passed"]
     stage = f"stage {r['stage']} · {STAGES[r['stage']]}"
     cost = f"{r['seconds']:.0f}s · {r['llm_calls']} calls"
@@ -47,8 +68,17 @@ def _render_result(r: dict):
         if r.get("judge_reasoning"):
             with st.popover("Judge's reasoning"):
                 st.write(r["judge_reasoning"])
-        if r.get("session_run_id") and tracking.enabled():
-            st.markdown(f"[Agent session in MLflow]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id()) + '/runs/' + r['session_run_id'])})")
+        rid = (links or {}).get(r.get("session_run_id") or "") if links is not None else r.get("session_run_id")
+        if rid and tracking.enabled():
+            st.markdown(f"[Agent session in MLflow]({tracking.ui_url('#/experiments/' + str(tracking.experiment_id()) + '/runs/' + rid)})")
+        elif r.get("session_run_id") and tracking.enabled():
+            st.caption("⏳ Loading this session into MLflow… (published suites are copied into this deployment's MLflow)")
+        elif r.get("session_run_id"):
+            st.caption("MLflow is off here: the turn details below come from the suite file.")
+    if r.get("turn_records"):
+        from ui.chat import render_explain
+        for i, rec in enumerate(r["turn_records"]):
+            render_explain(rec, {}, f"sim-{r['id']}-{rec.get('run_id', i)}")
 
 
 def page():
@@ -79,11 +109,21 @@ def page():
             a, b, c, d = st.columns(4)
             a.metric("Pass rate", f"{s['pass_rate']:.0%}"); b.metric("Judge passed", f"{s['judge_passed']}/{s['n']}")
             c.metric("Expectations passed", f"{s['expectations_passed']}/{s['n']}"); d.metric("Suite time", f"{s['seconds']:.0f}s")
-            if s.get("mlflow_run_id"):
+            links = _links(s)
+            if tracking.enabled() and s.get("published"):
+                from scenarios import seed
+                stt = seed.status(s["suite_id"])
+                if stt and stt["done"] < stt["total"] and not stt["error"]:
+                    st.info(f"⏳ Copying this published suite into this deployment's MLflow: {stt['done']}/{stt['total']} "
+                            "sessions. Links appear as each one lands.")
+                    st.button("Refresh", key=f"seed-refresh-{s['suite_id']}")
+                elif stt and stt["error"]:
+                    st.warning(f"Could not copy the suite into MLflow: {stt['error']}")
+            elif s.get("mlflow_run_id"):
                 st.caption(f"MLflow run `{s['mlflow_run_id']}` in experiment kartify-scenarios")
             for r in s["rows"]:
                 with st.expander(f"{'✅' if r['passed'] else '❌'} {r['title']} · {r['category']}"):
-                    _render_result(r)
+                    _render_result(r, links)
 
     with tab_run:
         if mode == "none":
@@ -91,8 +131,9 @@ def page():
             return
         if not results.runs_enabled():
             st.info("Running simulations is switched off on this deployment (KARTIFY_SIMULATOR_RUNS=off): LangWatch Scenario "
-                    "and litellm need about 330 MB more memory than a Render free instance has. Run them locally with "
-                    "`scripts/dev.sh scenarios` - the **Results history** tab shows the published runs.")
+                    "and litellm need about 330 MB more memory than a Render free instance has. Run them locally and publish "
+                    "them with `scripts/publish_results.sh`: the **Results history** tab shows the published runs, and their "
+                    "agent sessions are copied into this deployment's MLflow, so the links work here too.")
             return
         st.caption(f"Agent: **{mode}** mode · simulator + judge via **{results.describe_route()}**")
         cats = st.multiselect("Categories", CATEGORIES, default=CATEGORIES)
@@ -160,4 +201,4 @@ def page():
             boxes[sid].empty()
         for r in s["rows"]:
             with st.expander(f"{'✅' if r['passed'] else '❌'} {r['title']}", expanded=not r["passed"]):
-                _render_result(r)
+                _render_result(r)                    # a fresh run: its session runs are in this MLflow
