@@ -28,4 +28,8 @@ services:
         value: "on"                         # MLflow runs inside this service; its UI is read-only at /mlflow/
       - key: KARTIFY_EMBED_GATEWAY
         value: "on"                         # chat goes through MLflow's AI Gateway + guardrails; "off" = faster answers
+      - key: KARTIFY_ADMIN_PASSWORD
+        sync: false                         # optional: unlocks the Admin page's controls; empty = Admin is read-only here
+      - key: KARTIFY_OPTUNA_DASHBOARD
+        value: "off"                        # the Optuna Dashboard needs ~110 MB more; the Admin page draws its charts anyway
       # To use your own MLflow server instead, add MLFLOW_TRACKING_URI in the dashboard. It takes priority.

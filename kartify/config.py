@@ -88,6 +88,17 @@ POLICY_TOP_K = 4
 LOCAL_GUARD = _env("KARTIFY_LOCAL_GUARD", "auto")                # auto | on | off
 LOG_FULL_PROMPTS = _env("KARTIFY_LOG_FULL_PROMPTS", "1") == "1"
 
+# ── Workflow patterns, A/B and shadow tests (kartify/patterns.py, kartify/experiments.py, Admin page) ────────────
+# Token prices for the cost estimate, USD per million tokens (defaults: gpt-4o-mini list prices).
+PRICE_IN_PER_M = float(_env("KARTIFY_PRICE_IN_PER_M", "0.15"))
+PRICE_OUT_PER_M = float(_env("KARTIFY_PRICE_OUT_PER_M", "0.60"))
+# The Admin page changes how the app behaves for everyone. With a password set it asks for it; without one it is open
+# locally and read-only on Render (RENDER is set there), so a public demo cannot be reconfigured by visitors.
+ADMIN_PASSWORD = os.getenv("KARTIFY_ADMIN_PASSWORD", "")
+# The Optuna Dashboard (optuna-dashboard) imports scikit-learn and SciPy: ~110 MB, more than Render's free 512 MB can
+# spare. auto = on locally, off on Render; the Admin page draws its own Optuna charts either way.
+OPTUNA_DASHBOARD = _env("KARTIFY_OPTUNA_DASHBOARD", "off" if os.getenv("RENDER") else "on")
+
 
 def ensure_dirs() -> None:
     for d in (DATA_DIR, RUNS_DIR, RUNS_DIR / "logs", RUNS_DIR / "scenarios"):

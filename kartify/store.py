@@ -6,16 +6,33 @@ operations (writable, ours)             return_requests, support_tickets - writt
 """
 from __future__ import annotations
 
+import contextvars
 import sqlite3
 import threading
 import uuid
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 
 from kartify import config as C
 
 _LOCK = threading.Lock()
+# Simulated traffic (A/B simulation, Optuna tuning, evaluation) writes its tickets and requests here instead of the
+# Support desk's database: `with store.sandbox(path): ...`
+SANDBOX: contextvars.ContextVar = contextvars.ContextVar("kartify_ops_sandbox", default=None)
+
+
+class sandbox:
+    def __init__(self, path):
+        self.path, self.token = path, None
+
+    def __enter__(self):
+        self.token = SANDBOX.set(str(self.path))
+        return self
+
+    def __exit__(self, *exc):
+        SANDBOX.reset(self.token)
 
 
 def parse_store_date(value) -> date | None:
@@ -106,8 +123,9 @@ def order_facts(order: dict, today: date | None = None) -> list[dict]:
 
 # ── Operations store (writable) ───────────────────────────────────────────────────────────────────────────────
 def _ops():
-    C.OPS_DB.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(C.OPS_DB)
+    path = SANDBOX.get() or C.OPS_DB
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
     conn.execute("""CREATE TABLE IF NOT EXISTS return_requests (
         request_id TEXT PRIMARY KEY, created_at TEXT, customer_id TEXT, order_id TEXT, kind TEXT, reason TEXT,
         refund_amount REAL, restocking_fee REAL, status TEXT, needs_approval INTEGER, clauses TEXT,
