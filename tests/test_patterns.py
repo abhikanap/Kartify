@@ -417,3 +417,40 @@ def test_app_imports_config_only_after_embedded_mlflow_sets_the_uri():
             assert n.lineno > start
         if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("kartify.") and n.col_offset == 0:
             assert n.lineno > start, n.module
+
+
+def _flag_app():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import streamlit as st
+    from ui import admin_flag
+    st.write(f"state={admin_flag.sync()!r}")
+
+
+def test_admin_view_is_off_until_the_browser_says_so():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_function(_flag_app, default_timeout=30).run()
+    assert not at.exception
+    assert at.markdown[-1].value == "state=None"            # no browser answer yet: Admin stays hidden
+    at.session_state["is_admin"] = False
+    assert at.run().markdown[-1].value == "state=False"
+
+
+def test_admin_query_parameter_asks_the_browser_to_set_the_key():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_function(_flag_app, default_timeout=30)
+    at.query_params["admin"] = "on"
+    at.run()
+    assert not at.exception and at.session_state["_admin_set"] is True
+    assert "admin" not in at.query_params                   # removed so a reload does not set it again
+    assert at.markdown[-1].value == "state=None"            # shown only once the browser confirms
+
+
+def test_admin_page_is_read_only_without_the_flag(monkeypatch):
+    from ui import admin
+    monkeypatch.setattr(admin.admin_flag, "is_admin", lambda: False)
+    assert admin._gate() is False
+    monkeypatch.setattr(admin.admin_flag, "is_admin", lambda: True)
+    monkeypatch.setattr(admin.C, "ADMIN_PASSWORD", "")
+    assert admin._gate() is True

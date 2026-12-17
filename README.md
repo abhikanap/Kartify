@@ -107,8 +107,8 @@ Free-plan facts that shape this setup:
   MLflow the first time a suite is opened, so **"Agent session in MLflow" opens the run** instead of "Page Not Found".
 - The same goes for the Admin page: A/B tests, shadow and offline comparisons and Optuna studies run locally are
   published in `experiments/published/` and loaded on start. See [Publish results](#publish-results-from-your-machine).
-- The Admin page is **read-only on Render** unless you set `KARTIFY_ADMIN_PASSWORD`, so visitors cannot change the
-  workflow for everyone. The Optuna Dashboard is off there (it needs about 110 MB more); the Admin page draws the same
+- The Admin page is hidden until a browser switches it on (see [Showing the Admin page](#showing-the-admin-page)).
+  Set `KARTIFY_ADMIN_PASSWORD` too if visitors should not change the workflow for everyone. The Optuna Dashboard is off there (it needs about 110 MB more); the Admin page draws the same
   Optuna charts itself.
 
 `/mlflow/` is public, like the app, and **read-only**: nobody can create, change or delete anything through it, call a
@@ -259,6 +259,22 @@ Patterns other than the critique loop run in the graph's `compose` node ([`karti
 | Voyager skill library | Learning (lifelong) | verified replies become skills (template + checklist); retrieved and applied | 2-3 |
 | Skill builder (SOP) | Learning (procedural) | builds a step-by-step procedure per intent and decision, then follows it | 2-3 |
 
+### Showing the Admin page
+
+The Admin page is off by default. It appears in the sidebar when the browser's localStorage has `is_kartify_admin`
+set to `true` ([`ui/admin_flag.py`](ui/admin_flag.py)):
+
+```javascript
+localStorage.setItem('is_kartify_admin', 'true')   // in the browser console on any Kartify page: Admin appears
+localStorage.removeItem('is_kartify_admin')        // hides it again (so does 'false')
+```
+
+No reload is needed: a small Streamlit component (custom components v2) reads the key in the browser and checks it every
+1.5 seconds, also picking up changes from other tabs. Adding `?admin=on` or `?admin=off` to any page address sets or
+clears the key for you, which is handy on a phone. While the view is off, `/admin` explains how to switch it on.
+The key is per browser and only shows or hides the page. With `KARTIFY_ADMIN_PASSWORD` set, the controls also need the
+password.
+
 **Admin → 🧩 Workflows.** Pick the default pattern for new chats and each pattern's settings; see each pattern's flow,
 its measured pass rate, quality, latency and cost; read what the learning patterns have learned.
 
@@ -372,7 +388,7 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
 | `KARTIFY_MAX_REVISIONS`, `KARTIFY_QUALITY_THRESHOLD` | `2`, `0.8` | Critique Loop budget and pass threshold |
 | `KARTIFY_AUTO_APPROVE_LIMIT` | `100` | Refunds above this wait for a human |
 | `KARTIFY_SIMULATOR_RUNS` | `on` (`off` on Render) | `off` hides scenario runs in the app (Render) |
-| `KARTIFY_ADMIN_PASSWORD` | empty | Unlocks the Admin page's controls. Empty: open locally, read-only on Render |
+| `KARTIFY_ADMIN_PASSWORD` | empty | When set, the Admin page asks for it before its controls can be changed. Empty: anyone who switches the Admin view on can change them |
 | `KARTIFY_OPTUNA_DASHBOARD` | `on` (`off` on Render) | The Optuna Dashboard at `/optuna` (about 110 MB) |
 | `KARTIFY_PRICE_IN_PER_M`, `KARTIFY_PRICE_OUT_PER_M` | `0.15`, `0.60` | USD per million input / output tokens, for the cost estimates (gpt-4o-mini prices) |
 | `KARTIFY_SCENARIO_TIMEOUT` | `420` | Hard deadline per scenario, in seconds |
@@ -389,8 +405,8 @@ All settings are environment variables; see [`kartify/config.py`](kartify/config
   from `docs/` and refuses path traversal.
 - **The public `/mlflow/` page can only read.** Writes, the AI Gateway and MLflow's assistant are refused, and the embedded
   server never receives your API keys.
-- **The Admin page changes the app for everyone**, so it asks for `KARTIFY_ADMIN_PASSWORD` when one is set and is
-  read-only on Render without one. Published experiment data comes from a separate database, never from your chats.
+- **The Admin page changes the app for everyone.** The `is_kartify_admin` localStorage key only shows or hides it; anyone
+  can set it in their own browser, so it is not access control. On a public deployment set `KARTIFY_ADMIN_PASSWORD`. Published experiment data comes from a separate database, never from your chats.
 - **Never committed** (see `.gitignore`): `runs/` (MLflow database, logs, screenshots, local scenario runs), the ops
   database, `.env` files and virtual environments.
 
